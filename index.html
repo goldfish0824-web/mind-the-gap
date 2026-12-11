@@ -15,7 +15,7 @@
   --ink:#191919;--ink-2:#666;--ink-3:#8f8f8f;--hair:rgba(11,11,11,.10);
   --primary:#1b64be;--on-primary:#fff;--link:#1b64be;
   --edge:#f2c230;
-  --good:#0aac23;--good-ink:#006c10;--danger:#dc3c3d;
+  --good:#0aac23;--good-ink:#006c10;--danger:#dc3c3d;--serious:#f18a59;
   --sk-R:#257de0;--sk-L:#f47230;--sk-W:#00b894;--sk-S:#f2a600;--sk-V:#ee7fac;
   --slot-n:#84b9f3;--slot-f:#1b64be;
   --toast:#1f1f1f;
@@ -285,6 +285,86 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .placeholder p{margin:0 0 10px;line-height:1.7}
 .foot{font-size:12px;color:var(--ink-3);text-align:center;margin:20px 8px;line-height:1.7}
 .file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* 今日の計画の項目 */
+.pslot+.pslot{margin-top:18px}
+.pslot-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:6px}
+.pslot .meter{margin-bottom:4px}
+.pitem{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left;user-select:none;-webkit-user-select:none}
+.pitem:last-child{border-bottom:0}
+.pitem:active{background:var(--surface-2)}
+.pitem:disabled{opacity:.5;cursor:default}
+.pitem.just{animation:pop .6s ease-out}
+.pcheck{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-3);display:grid;place-items:center;flex:none;color:#fff}
+.pitem.done .pcheck{background:var(--good);box-shadow:none}
+.pcheck svg{width:18px;height:18px;stroke-width:2.6}
+.pmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pname{font-weight:600;font-size:15px;line-height:1.35}
+.pitem.done .pname{color:var(--ink-2)}
+.pnote{font-size:12px;color:var(--ink-2);line-height:1.4}
+.pmin{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pmin small{font-size:12px;font-weight:600;color:var(--ink-2);margin-left:1px}
+.pempty{margin:10px 0 4px}
+.week-todate{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+.week-todate b{color:var(--ink);font-size:15px}
+
+/* AIコーチの方針 */
+.ai{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;margin-bottom:6px}
+.ai-focus{display:inline-flex;align-items:center;gap:6px;font-weight:400;font-size:12px;color:var(--ink-2)}
+.ai p{margin:0 0 10px;font-size:14px;line-height:1.7}
+.ontrack{display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px}
+.ontrack svg{width:20px;height:20px;flex:none;margin-top:1px}
+.ontrack.ok svg{color:var(--good-ink)}
+.ontrack.warn svg{color:var(--serious)}
+.ontrack b{display:block;font-size:14px}
+.advice{margin:0;padding-left:1.2em;font-size:14px;line-height:1.7}
+.advice li+li{margin-top:4px}
+
+/* 面談 */
+.page-lead{margin:0 4px 4px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step-head h2{margin:0}
+.step-no{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.step-no.done{background:var(--good);color:#fff}
+.step-no svg{width:16px;height:16px;stroke-width:2.6}
+.trows{margin-top:6px}
+.trow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:4px;padding:12px 0;border-top:1px solid var(--hair)}
+.trow-label{display:flex;flex-direction:column;font-size:15px;min-width:0}
+.trow-label small{font-size:12px;color:var(--ink-2);font-weight:400;line-height:1.4}
+.trow-in{display:flex;align-items:center;gap:6px}
+.trow-in input{width:92px;text-align:center}
+.trow-in span{font-size:13px;color:var(--ink-2);min-width:30px}
+.trow-prev{grid-column:1/-1;font-size:12px;color:var(--ink-3)}
+.trow-prev:empty{display:none}
+.score-val{font-size:14px;color:var(--ink-2);text-align:right;white-space:nowrap}
+.score-val b{font-size:22px;color:var(--ink)}
+.trow .btn-row{grid-column:1/-1;margin-top:4px}
+.howto{margin-top:12px;font-size:13px;color:var(--ink-2)}
+.howto summary{cursor:pointer;font-weight:600;color:var(--link);min-height:40px;display:flex;align-items:center}
+.howto ul{margin:4px 0 0;padding-left:1.2em;line-height:1.7}
+.seg.tall button{min-height:54px;line-height:1.3}
+.seg button small{display:block;font-size:11px;font-weight:400;color:var(--ink-2)}
+.plan-status{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--good-ink);font-weight:600;margin-bottom:10px}
+.plan-status svg{width:18px;height:18px;flex:none}
+.notice.warn{box-shadow:inset 3px 0 0 var(--serious)}
+.notice ul{margin:0;padding-left:1.2em}
+.gap12{height:12px}
+.center{text-align:center;margin-top:6px}
+
+/* 計画のプレビュー・採点結果 */
+.pv-week{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+.sheet-body .ai{margin-top:8px;padding-top:8px;border-top:0}
+.pv-days{border-top:1px solid var(--hair);margin:10px 0}
+.pv-day{padding:8px 0;border-bottom:1px solid var(--hair)}
+.pv-day-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.pv-day-head span{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.pv-items{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--ink-2);margin-top:2px}
+.pv-items i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--slot-n)}
+.pv-items i.f{background:var(--slot-f)}
+.score-big{display:flex;align-items:baseline;gap:8px;margin:10px 0}
+.score-big span{font-size:14px;color:var(--ink-2)}
+.score-big b{font-size:40px;line-height:1}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -324,6 +404,10 @@ const GRADES = ['1級', '準1級', '2級', '準2級プラス', '準2級', '3級'
 const RESULTS = ['合格', '一次合格', '二次不合格', '一次不合格'];
 const FEELS = ['◎', '○', '△'];
 const QUICK_MIN = [5, 10, 15, 20, 30, 45, 60];
+const TEST_MIN = 20;           // 小テストにあてる時間（その曜日の集中枠から使う）
+const W_MAX = 32, S_MAX = 40;  // 採点の満点（週ごとに比べられるように固定）
+const TEST_KEYS = ['dictation_pct', 'reading_wpm', 'writing_score', 'writing_max', 'speaking_score', 'speaking_max', 'sub_goal_pct'];
+const TEST_VALUE_KEYS = ['dictation_pct', 'reading_wpm', 'writing_score', 'speaking_score', 'sub_goal_pct'];
 
 const DEFAULT_MENUS = [
   { id: 'movie_en_sub', name: '洋画（英語字幕）',       skills: ['L'],      nagara: false, usual_min: 20 },
@@ -362,6 +446,78 @@ ${FENCE}json
 }
 ${FENCE}`;
 
+function promptWriting(date) {
+  return `あなたは英検1級のライティングの採点者です。下の「課題」と「答案」を、決まった基準で採点してください。
+
+## 採点基準（毎回この基準で採点する）
+- 4つの観点を、それぞれ0〜8点の整数でつける。満点は${W_MAX}点
+  - 内容：課題に正しく答えているか。要約なら要点を過不足なくとらえているか。意見文なら主張と理由がはっきりしていて、説得力があるか
+  - 構成：論理の流れ、段落の組み立て、つなぎの言葉の使い方
+  - 語彙：語彙の幅と正確さ、言い換えの工夫
+  - 文法：文法の正確さと、構文の多様さ
+- 指定の語数から大きく外れているときは、内容と構成で減点する
+- 甘くも厳しくもせず、英検1級の本番に近い水準でつける
+
+## 返答の形式
+下のJSONだけを、1つのコードブロックで返してください。
+- score：4観点の合計点
+- comment：点数の内訳（例：内容6・構成5・語彙6・文法5）と、次に直すとよい点を1つ。日本語で短く
+
+${FENCE}json
+{
+  "type": "test_score",
+  "date": "${date}",
+  "skill": "W",
+  "score": 0,
+  "max": ${W_MAX},
+  "comment": ""
+}
+${FENCE}
+
+## 課題（問題文を貼る。要約か意見文か）
+
+
+## 答案（自分が書いた英文を貼る）
+
+`;
+}
+
+function promptSpeaking(date) {
+  return `あなたは英語スピーキングの採点者です。下の「テーマ」と、1分間のスピーチをiPhoneの音声入力で文字にした「文字起こし」を、決まった基準で採点してください。
+
+## 採点基準（毎回この基準で採点する）
+- 文字起こしなので、発音は評価しない。音声入力の誤認識と思われる語や、句読点のあるなしでは減点しない
+- 4つの観点を、それぞれ0〜10点の整数でつける。満点は${S_MAX}点
+  - 流暢さ：1分あたりの語数で決める。150語以上＝10、130〜149語＝8、110〜129語＝6、90〜109語＝4、70〜89語＝2、69語以下＝1
+  - 内容：テーマに合っているか。主張・理由・具体例がそろっていて、筋が通っているか
+  - 語彙：語彙の幅と正確さ
+  - 文法：文法の正確さと、構文の多様さ
+- 甘くも厳しくもせず、英検1級の二次試験に近い水準でつける
+
+## 返答の形式
+下のJSONだけを、1つのコードブロックで返してください。
+- score：4観点の合計点
+- comment：語数と点数の内訳（例：128語・流暢さ6・内容7・語彙6・文法6）と、次に直すとよい点を1つ。日本語で短く
+
+${FENCE}json
+{
+  "type": "test_score",
+  "date": "${date}",
+  "skill": "S",
+  "score": 0,
+  "max": ${S_MAX},
+  "comment": ""
+}
+${FENCE}
+
+## テーマ
+
+
+## 文字起こし（1分間）
+
+`;
+}
+
 const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICON = {
   left: svg('<path d="m15 5-7 7 7 7"/>'),
@@ -370,6 +526,7 @@ const ICON = {
   down: svg('<path d="m5 9 7 7 7-7"/>'),
   check: svg('<path d="m4 12.5 5 5L20 6.5"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  warn: svg('<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>'),
 };
 
 /* ========== 小さな道具 ========== */
@@ -487,6 +644,61 @@ function normLog(l) {
   };
 }
 
+function normTest(t) {
+  const date = normDate(t.date);
+  if (!date) return null;
+  const o = { date };
+  for (const k of TEST_KEYS) o[k] = toNum(t[k]);
+  return o;
+}
+
+function normItems(a) {
+  return (Array.isArray(a) ? a : []).filter(isObj).map(it => ({
+    menu_id: typeof it.menu_id === 'string' ? it.menu_id.trim() : '',
+    min: clampMin(toNum(it.min) ?? 0),
+    note: typeof it.note === 'string' ? it.note.trim() : '',
+  })).filter(it => it.menu_id && it.min > 0);
+}
+
+// weekly_plan：週（月曜はじまり）は days の最初の日付から決める。週の外の日付と重複は外す
+function normPlan(p) {
+  if (!isObj(p) || !Array.isArray(p.days)) return null;
+  const all = p.days.filter(isObj)
+    .map(d => ({ date: normDate(d.date), nagara: normItems(d.nagara), focus: normItems(d.focus) }))
+    .filter(d => d.date)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!all.length) return null;
+  const ws = weekStart(all[0].date);
+  const seen = new Set();
+  const days = all.filter(d => weekStart(d.date) === ws && !seen.has(d.date) && seen.add(d.date));
+  const strs = v => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : [])
+    .filter(x => typeof x === 'string' && x.trim()).map(x => x.trim());
+  return {
+    type: 'weekly_plan',
+    week_start: ws,
+    summary: typeof p.summary === 'string' ? p.summary.trim() : '',
+    focus_skills: [...new Set(strs(p.focus_skills).map(s => (s === '語彙' ? 'V' : s.toUpperCase())).filter(s => SKILLS[s]))],
+    on_track: typeof p.on_track === 'boolean' ? p.on_track : null,
+    on_track_comment: typeof p.on_track_comment === 'string' ? p.on_track_comment.trim() : '',
+    days,
+    advice: strs(p.advice),
+    confirmed_at: typeof p.confirmed_at === 'string' ? p.confirmed_at : null,
+  };
+}
+
+function normScore(o) {
+  const skill = typeof o.skill === 'string' ? o.skill.trim().toUpperCase() : '';
+  const score = toNum(o.score);
+  if (!['W', 'S'].includes(skill) || score == null) return null;
+  return {
+    skill,
+    score: Math.round(score * 10) / 10,
+    max: toNum(o.max) ?? (skill === 'W' ? W_MAX : S_MAX),
+    date: normDate(o.date),
+    comment: typeof o.comment === 'string' ? o.comment.trim() : '',
+  };
+}
+
 // 古い形・欠けたデータでも読めるように、足りないところは初期値で埋める
 function normalize(raw) {
   const d = defaultData();
@@ -515,8 +727,21 @@ function normalize(raw) {
   if (Array.isArray(raw.eiken_history)) d.eiken_history = raw.eiken_history.filter(isObj).map(normEiken);
   if (Array.isArray(raw.menus)) d.menus = raw.menus.filter(isObj).map(normMenu).filter(Boolean);
   if (Array.isArray(raw.logs)) d.logs = raw.logs.filter(isObj).map(normLog).filter(Boolean);
-  if (Array.isArray(raw.plans)) d.plans = raw.plans.filter(isObj);
-  if (Array.isArray(raw.tests)) d.tests = raw.tests.filter(isObj);
+  if (Array.isArray(raw.plans)) {
+    const byWeek = new Map();
+    raw.plans.filter(isObj).map(normPlan).filter(p => p && p.days.length).forEach(p => byWeek.set(p.week_start, p));
+    d.plans = [...byWeek.values()].sort((a, b) => a.week_start.localeCompare(b.week_start));
+  }
+  if (Array.isArray(raw.tests)) {
+    const byDate = new Map();
+    // 同じ日付が重なっていたら、入っている値を1つにまとめる（あとの値を優先）
+    raw.tests.filter(isObj).map(normTest).filter(Boolean).forEach(t => {
+      const o = byDate.get(t.date);
+      if (!o) { byDate.set(t.date, t); return; }
+      for (const k of TEST_KEYS) if (t[k] != null) o[k] = t[k];
+    });
+    d.tests = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+  }
   d.last_backup = typeof raw.last_backup === 'string' ? raw.last_backup : null;
   return d;
 }
@@ -550,6 +775,9 @@ const ui = {
   tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today',
   date: todayStr(),
   followToday: true,   // 「今日」を見ているあいだは、日付が変わったら自動で次の日へ
+  testDate: todayStr(),                                  // 面談：小テストの日付
+  planWeek: dowJP(todayStr()) === '日' ? 'next' : 'this', // 面談：計画する週（日曜は来週、ほかの日は今週の残り）
+  reportCopied: false,
 };
 const view = $('#view');
 
@@ -559,6 +787,72 @@ const logsOn = date => D.logs.filter(l => l.date === date);
 const sumMin = (logs, slot) => logs.filter(l => !slot || l.slot === slot).reduce((s, l) => s + (l.min || 0), 0);
 const focusCap = date => D.settings.time.focus_min[dowJP(date)] ?? 0;
 const skillTags = skills => skills.map(k => `<span class="sk"><i style="--c:var(--sk-${k})"></i>${SKILL_SHORT[k]}</span>`).join('');
+
+/* ---- 計画・小テスト ---- */
+const planByWeek = ws => D.plans.find(p => p.week_start === ws) || null;
+const planDay = date => { const p = planByWeek(weekStart(date)); return p ? p.days.find(d => d.date === date) || null : null; };
+const testOn = date => D.tests.find(t => t.date === date) || null;
+const testDateOfWeek = ws => addDays(ws, WEEK.indexOf(D.settings.test_day));
+const hasTestValue = t => !!t && TEST_VALUE_KEYS.some(k => t[k] != null);
+const itemsMin = items => items.reduce((s, it) => s + it.min, 0);
+
+function ensureTest(date) {
+  let t = testOn(date);
+  if (!t) {
+    t = { date };
+    for (const k of TEST_KEYS) t[k] = null;
+    D.tests.push(t);
+    D.tests.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  return t;
+}
+
+// 計画の項目ごとに、対応する記録（同じメニュー・同じ枠）を1つずつ割り当てる。割り当たったらチェック済み
+function planChecks(date, day) {
+  const logs = logsOn(date);
+  const used = new Set();
+  const res = { nagara: [], focus: [] };
+  if (!day) return res;
+  for (const slot of ['nagara', 'focus']) {
+    res[slot] = day[slot].map(it => {
+      const l = logs.find(x => !used.has(x.id) && x.menu_id === it.menu_id && x.slot === slot);
+      if (!l) return null;
+      used.add(l.id);
+      return l.id;
+    });
+  }
+  return res;
+}
+
+// 週の集計。計画がある週は、計画の最初の日から週末までの「計画」と「実績」（小テストの20分を含む）を出す
+function weekStats(ws) {
+  const today = todayStr();
+  const plan = planByWeek(ws);
+  const first = plan ? plan.days[0].date : null;
+  const testDate = testDateOfWeek(ws);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map(d => {
+    const ls = logsOn(d);
+    const x = { d, n: sumMin(ls, 'nagara'), f: sumMin(ls, 'focus'), test: 0, cap: D.settings.time.nagara_min_per_day + focusCap(d), planned: null };
+    if (plan && d >= first) {
+      const pd = plan.days.find(y => y.date === d);
+      x.planned = (pd ? itemsMin(pd.nagara) + itemsMin(pd.focus) : 0) + (d === testDate ? TEST_MIN : 0);
+      if (hasTestValue(testOn(d))) x.test = TEST_MIN;
+    }
+    return x;
+  });
+  const inPlan = days.filter(x => x.planned != null);
+  const act = x => x.n + x.f + x.test;
+  const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  return {
+    plan,
+    days,
+    plannedTotal: sum(inPlan, x => x.planned),
+    actualTotal: plan ? sum(inPlan, act) : sum(days, x => x.n + x.f),
+    plannedToDate: sum(inPlan.filter(x => x.d <= today), x => x.planned),
+    actualToDate: sum(inPlan.filter(x => x.d <= today), act),
+    capTotal: sum(days, x => x.cap),
+  };
+}
 
 /* ========== GAPの計算 ========== */
 function calcGap() {
@@ -674,20 +968,78 @@ function slotMeter(label, done, cap, color) {
 function planCard(date, isToday) {
   const logs = logsOn(date);
   const title = isToday ? '今日の計画' : `${fmtMD(date)}の計画`;
-  return `<section class="card">
-    <div class="card-head"><h2>${title}</h2></div>
-    <div class="empty-plan"><p>今週の計画はまだありません。<br>面談で計画を作りましょう。</p>
-      <button class="btn small" data-act="tab" data-tab="coach">面談へ</button></div>
-    <div class="slots">
+  const ws = weekStart(date);
+  const plan = planByWeek(ws);
+  const testDay = date === testDateOfWeek(ws);
+  const meters = `<div class="slots">
       ${slotMeter('ながら枠', sumMin(logs, 'nagara'), D.settings.time.nagara_min_per_day, 'var(--slot-n)')}
       ${slotMeter(`集中枠（${dowJP(date)}曜）`, sumMin(logs, 'focus'), focusCap(date), 'var(--slot-f)')}
-    </div>
+    </div>`;
+
+  if (!plan) {
+    return `<section class="card">
+      <div class="card-head"><h2>${title}</h2></div>
+      <div class="empty-plan"><p>${testDay ? `${isToday ? '今日' : 'この日'}は小テストの日です。<br>` : ''}今週の計画はまだありません。<br>面談で計画を作りましょう。</p>
+        <button class="btn small" data-act="tab" data-tab="coach">面談へ</button></div>
+      ${meters}
+    </section>`;
+  }
+
+  const first = plan.days[0].date;
+  const day = plan.days.find(d => d.date === date) || null;
+  const withTest = testDay && date >= first;
+  if (!day && !withTest) {
+    return `<section class="card">
+      <div class="card-head"><h2>${title}</h2></div>
+      <p class="empty-s">${date < first ? `この週の計画は ${fmtMD(first)} からです。` : 'この日の計画はありません。'}</p>
+      ${meters}
+    </section>`;
+  }
+
+  const checks = planChecks(date, day);
+  const testDone = hasTestValue(testOn(date));
+  const blocks = ['nagara', 'focus'].map(slot => {
+    const items = day ? day[slot] : [];
+    const test = slot === 'focus' && withTest;
+    const planned = itemsMin(items) + (test ? TEST_MIN : 0);
+    const done = sumMin(logs, slot) + (test && testDone ? TEST_MIN : 0);
+    const pct = planned > 0 ? Math.min(100, (done / planned) * 100) : (done > 0 ? 100 : 0);
+    const rows = items.map((it, i) => {
+      const m = menuById(it.menu_id);
+      const ok = !!checks[slot][i];
+      const name = m ? m.name : `メニューにない学習（${it.menu_id}）`;
+      return `<button class="pitem${ok ? ' done' : ''}" data-act="plan-rec" data-date="${date}" data-slot="${slot}" data-idx="${i}" ${m ? '' : 'disabled'}>
+        <span class="pcheck">${ok ? ICON.check : ''}</span>
+        <span class="pmain"><span class="pname">${esc(name)}</span>${it.note ? `<span class="pnote">${esc(it.note)}</span>` : ''}</span>
+        <span class="pmin">${it.min}<small>分</small></span>
+      </button>`;
+    }).join('') + (test ? `<button class="pitem${testDone ? ' done' : ''}" data-act="tab" data-tab="coach">
+        <span class="pcheck">${testDone ? ICON.check : ''}</span>
+        <span class="pmain"><span class="pname">小テスト</span><span class="pnote">面談画面で記録します</span></span>
+        <span class="pmin">${TEST_MIN}<small>分</small></span>
+      </button>` : '');
+    return `<div class="pslot">
+      <div class="pslot-head"><span>${slot === 'nagara' ? 'ながら枠' : '集中枠'}</span>
+        <span class="slot-num"><b>${done}</b> / ${planned}分${planned > 0 && done >= planned ? ICON.check : ''}</span></div>
+      <div class="meter" style="--fill:var(--slot-${slot === 'nagara' ? 'n' : 'f'})"><b style="width:${pct}%"></b></div>
+      ${rows || '<p class="empty-s pempty">この枠の計画はありません。</p>'}
+    </div>`;
+  }).join('');
+
+  return `<section class="card">
+    <div class="card-head"><h2>${title}</h2></div>
+    <p class="note top">タップすると、計画どおりの時間で記録されます。チェックの付いた項目をタップすると直せます。</p>
+    ${blocks}
   </section>`;
 }
 
 function recordCard(date, isToday) {
   const ms = visibleMenus();
-  const title = isToday ? '学習を記録' : `${fmtMD(date)}の学習を記録`;
+  const hasPlan = !!planDay(date);
+  const title = hasPlan ? '計画外の学習を追加' : isToday ? '学習を記録' : `${fmtMD(date)}の学習を記録`;
+  const lead = hasPlan
+    ? '計画にない学習をしたときに。タップすると「いつもの時間」で記録されます。'
+    : 'タップすると「いつもの時間」で記録されます。違うときは、下の記録をタップして直せます。';
   const body = ms.length
     ? `<div class="menu-grid">${ms.map(m => `<button class="menu-btn" data-act="rec" data-id="${esc(m.id)}">
         <span class="mb-name">${esc(m.name)}</span>
@@ -696,7 +1048,7 @@ function recordCard(date, isToday) {
     : '<p class="empty-s">学習メニューがありません。</p><button class="btn" data-act="tab" data-tab="settings">設定でメニューを追加</button>';
   return `<section class="card">
     <div class="card-head"><h2>${title}</h2></div>
-    <p class="note top">タップすると「いつもの時間」で記録されます。違うときは、下の記録をタップして直せます。</p>
+    <p class="note top">${lead}</p>
     ${body}
   </section>`;
 }
@@ -725,39 +1077,81 @@ function logsCard(date, isToday) {
 function weekCard(date) {
   const ws = weekStart(date);
   const today = todayStr();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map(d => {
-    const ls = logsOn(d);
-    return { d, n: sumMin(ls, 'nagara'), f: sumMin(ls, 'focus'), cap: D.settings.time.nagara_min_per_day + focusCap(d) };
-  });
-  const total = days.reduce((s, x) => s + x.n + x.f, 0);
-  const cap = days.reduce((s, x) => s + x.cap, 0);
-  const rate = cap > 0 ? Math.round((total / cap) * 100) : 0;
-  const max = Math.max(1, ...days.map(x => Math.max(x.cap, x.n + x.f)));
+  const W = weekStats(ws);
+  const plan = W.plan;
+  const ghostLabel = plan ? '計画' : '使える時間';
+  const ghost = x => (plan ? x.planned ?? 0 : x.cap);
+  const max = Math.max(1, ...W.days.map(x => Math.max(ghost(x), x.n + x.f + x.test)));
   const h = v => `${(v / max) * 100}%`;
-  const bars = days.map(x => `<button class="wb${x.d === date ? ' sel' : ''}" data-act="day-go" data-date="${x.d}" ${x.d > today ? 'disabled' : ''}
-      aria-label="${fmtJPDay(x.d)}：ながら${x.n}分・集中${x.f}分（使える時間${x.cap}分）">
-      <span class="wb-bar"><span class="cap" style="height:${h(x.cap)}"></span>${x.n ? `<span class="seg-n" style="height:${h(x.n)}"></span>` : ''}${x.f ? `<span class="seg-f" style="height:${h(x.f)}"></span>` : ''}</span>
-      <span class="wb-day">${dowJP(x.d)}</span><span class="wb-min">${x.n + x.f || ''}</span>
-    </button>`).join('');
+  const bars = W.days.map(x => {
+    const f = x.f + x.test;
+    return `<button class="wb${x.d === date ? ' sel' : ''}" data-act="day-go" data-date="${x.d}" ${x.d > today ? 'disabled' : ''}
+      aria-label="${fmtJPDay(x.d)}：ながら${x.n}分・集中${f}分（${ghostLabel}${ghost(x)}分）">
+      <span class="wb-bar"><span class="cap" style="height:${h(ghost(x))}"></span>${x.n ? `<span class="seg-n" style="height:${h(x.n)}"></span>` : ''}${f ? `<span class="seg-f" style="height:${h(f)}"></span>` : ''}</span>
+      <span class="wb-day">${dowJP(x.d)}</span><span class="wb-min">${x.n + f || ''}</span>
+    </button>`;
+  }).join('');
+
+  let head;
+  if (plan) {
+    const rate = W.plannedTotal ? Math.round((W.actualTotal / W.plannedTotal) * 100) : 0;
+    head = `<div class="week-sum"><div><span class="big">${rate}</span>%</div>
+      <div class="week-rate">計画 ${fmtN(W.plannedTotal)}分のうち <b>${fmtN(W.actualTotal)}</b>分</div></div>`;
+    if (ws === weekStart(today) && W.plannedToDate && W.plannedToDate < W.plannedTotal) {
+      head += `<p class="week-todate">今日までの計画 ${fmtN(W.plannedToDate)}分に対しては <b>${Math.round((W.actualToDate / W.plannedToDate) * 100)}%</b></p>`;
+    }
+  } else {
+    const rate = W.capTotal ? Math.round((W.actualTotal / W.capTotal) * 100) : 0;
+    head = `<div class="week-sum"><div><span class="big">${fmtN(W.actualTotal)}</span>分</div>
+      <div class="week-rate">使える時間 ${fmtN(W.capTotal)}分のうち <b>${rate}%</b></div></div>`;
+  }
+  const tail = plan
+    ? aiBlock(plan)
+    : '<p class="note">計画がまだないので、設定した「使える時間」に対する割合を出しています。面談で計画を作ると、計画に対する達成率と、AIコーチの方針・アドバイスがここに出ます。</p>';
+
   return `<section class="card">
     <div class="card-head"><h2>${ws === weekStart(today) ? '今週の様子' : 'この週の様子'}</h2><span class="head-num">${fmtMD(ws)}〜${fmtMD(addDays(ws, 6))}</span></div>
-    <div class="week-sum"><div><span class="big">${fmtN(total)}</span>分</div>
-      <div class="week-rate">使える時間 ${fmtN(cap)}分のうち <b>${rate}%</b></div></div>
+    ${head}
     <div class="wbars">${bars}</div>
-    <div class="legend"><span><i style="--c:var(--slot-n)"></i>ながら枠</span><span><i style="--c:var(--slot-f)"></i>集中枠</span><span><i style="--c:var(--ghost)"></i>使える時間</span></div>
-    <p class="note">計画がまだないので、設定した「使える時間」に対する割合を出しています。面談で計画を作ると、計画に対する達成率と、AIコーチの方針・アドバイスがここに出ます。</p>
+    <div class="legend"><span><i style="--c:var(--slot-n)"></i>ながら枠</span><span><i style="--c:var(--slot-f)"></i>集中枠</span><span><i style="--c:var(--ghost)"></i>${ghostLabel}</span></div>
+    ${tail}
   </section>`;
 }
 
 /* ========== 記録の操作 ========== */
-function addLog(menuId) {
+// 計画にまだチェックの付いていない同じメニューがあれば、その枠に記録する
+function defaultSlot(m, date) {
+  const day = planDay(date);
+  if (day) {
+    const checks = planChecks(date, day);
+    for (const slot of ['nagara', 'focus']) {
+      if (day[slot].some((it, i) => it.menu_id === m.id && !checks[slot][i])) return slot;
+    }
+  }
+  return m.nagara ? 'nagara' : 'focus';
+}
+
+// 計画の項目をタップ：まだなら計画どおりの時間で記録、記録済みならその記録を開く
+function recPlanItem(el) {
+  const { date, slot } = el.dataset;
+  const idx = Number(el.dataset.idx);
+  const day = planDay(date);
+  const it = day && day[slot] && day[slot][idx];
+  if (!it) return;
+  const logId = planChecks(date, day)[slot][idx];
+  if (logId) { openLogSheet(logId); return; }
+  addLog(it.menu_id, { date, slot, min: it.min, flash: `.pitem[data-slot="${slot}"][data-idx="${idx}"]` });
+}
+
+function addLog(menuId, opts = {}) {
   const m = menuById(menuId);
   if (!m) return;
-  const log = { id: uid(), date: ui.date, menu_id: m.id, slot: m.nagara ? 'nagara' : 'focus', min: m.usual_min, feel: '', memo: '' };
+  const date = opts.date || ui.date;
+  const log = { id: uid(), date, menu_id: m.id, slot: opts.slot || defaultSlot(m, date), min: opts.min ?? m.usual_min, feel: '', memo: '' };
   D.logs.push(log);
   save();
   renderToday();
-  const btn = $(`.menu-btn[data-id="${CSS.escape(m.id)}"]`);
+  const btn = $(opts.flash || `.menu-btn[data-id="${CSS.escape(m.id)}"]`);
   if (btn) btn.classList.add('just');
   toast(`${m.name} ${log.min}分を記録しました`, {
     label: '取り消す',
@@ -849,13 +1243,278 @@ function renderTrend() {
       <p>小テストの推移、週ごとの学習時間、英検CSEスコアの推移のグラフは、制作ステップ3で作ります。</p>
     </section>`;
 }
+/* ========== 画面：面談 ========== */
+function planWeekOptions() {
+  const today = todayStr();
+  const ws = weekStart(today);
+  const next = addDays(ws, 7);
+  return {
+    this: { ws, from: today, label: today === ws ? '今週' : '今週の残り' },
+    next: { ws: next, from: next, label: '来週' },
+  };
+}
+
 function renderCoach() {
+  const today = todayStr();
+  const s = D.settings;
+  if (!isYmd(ui.testDate) || ui.testDate > today) ui.testDate = today;
+  const td = ui.testDate;
+  const t = testOn(td) || {};
+  const prev = D.tests.filter(x => x.date < td && hasTestValue(x)).sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+  const opts = planWeekOptions();
+  const o = opts[ui.planWeek] || opts.this;
+  const plan = planByWeek(o.ws);
+  const thisWs = weekStart(today);
+  const testThisWeek = D.tests.some(x => x.date >= thisWs && x.date <= today && hasTestValue(x));
+  const G = calcGap();
+  const nLogs = D.logs.filter(l => l.date >= addDays(today, -13) && l.date <= today).length;
+  const done = {
+    1: hasTestValue(testOn(td)),
+    2: ui.reportCopied,
+    3: !!plan,
+    4: !!D.last_backup && D.last_backup.slice(0, 10) === today,
+  };
+  const num = (k, attr = '') => `<span class="step-no${done[k] ? ' done' : ''}" ${attr}>${done[k] ? ICON.check : k}</span>`;
+  const unit = s.sub_goal.unit || '%';
+
+  const numRow = (key, label, sub, u) => `<div class="trow">
+      <label class="trow-label" for="t-${key}"><b>${esc(label)}</b><small>${sub}</small></label>
+      <div class="trow-in"><input type="number" inputmode="decimal" id="t-${key}" data-tf="${key}" value="${t[key] ?? ''}"><span>${esc(u)}</span></div>
+      <div class="trow-prev">${prev && prev[key] != null ? `前回（${fmtMD(prev.date)}）${fmtN(prev[key])}${esc(u)}` : ''}</div>
+    </div>`;
+  const scoreRow = (skill, label, sub) => {
+    const k = skill === 'W' ? 'writing' : 'speaking';
+    const sc = t[`${k}_score`];
+    const pv = prev && prev[`${k}_score`] != null ? `前回（${fmtMD(prev.date)}）${fmtN(prev[`${k}_score`])} / ${fmtN(prev[`${k}_max`])}` : '';
+    return `<div class="trow">
+      <div class="trow-label"><b>${label}</b><small>${sub}</small></div>
+      <div class="score-val">${sc != null ? `<b>${fmtN(sc)}</b> / ${fmtN(t[`${k}_max`])}` : '未採点'}</div>
+      <div class="trow-prev">${pv}</div>
+      <div class="btn-row"><button class="btn" data-act="score-prompt" data-skill="${skill}">採点プロンプトをコピー</button><button class="btn" data-act="paste-open">AIの返答を貼る</button></div>
+    </div>`;
+  };
+
+  const warns = [];
+  if (!G.hasTarget || !G.latest) warns.push('目標のCSEスコアか英検の成績が、まだ設定に入っていません。');
+  if (ui.planWeek === 'next' && !testThisWeek) warns.push('今週の小テストがまだ記録されていません（なくても報告文は作れます）。');
+
   view.innerHTML = `<h1 class="page-title">面談</h1>
-    <section class="card placeholder">
-      <p>小テストの記録、報告文のコピー、AIの返答（来週の計画）の取り込みは、制作ステップ2で作ります。</p>
-      <p class="muted">英検の成績表の読み取りと、バックアップの書き出しは「設定」から使えます。</p>
-      <button class="btn" data-act="tab" data-tab="settings">設定へ</button>
-    </section>`;
+  <p class="page-lead">毎週${esc(s.test_day)}曜に、上から順に進めます。ほかの曜日でも、初回の計画づくりや計画の作り直しに使えます。</p>
+
+  <section class="card">
+    <div class="step-head">${num(1, 'id="step1-no"')}<h2>小テストを記録</h2></div>
+    <div class="field"><label for="t-date">小テストの日付</label><input type="date" id="t-date" data-coach="date" value="${td}" max="${today}"></div>
+    <div class="trows">
+      ${numRow('dictation_pct', 'リスニング', '1分間のディクテーションの正答率', '%')}
+      ${numRow('reading_wpm', 'リーディング', '洋書を2分間読んだ語数 ÷ 2', 'wpm')}
+      ${numRow('sub_goal_pct', s.sub_goal.name || '自分用の指標', '洋画の1シーンを字幕なしで見た理解度', unit)}
+      ${scoreRow('W', 'ライティング', `英検1級形式の要約か意見文（${W_MAX}点満点）`)}
+      ${scoreRow('S', 'スピーキング', `1分間スピーチの文字起こし（${S_MAX}点満点）`)}
+    </div>
+    <details class="howto"><summary>測り方</summary><ul>
+      <li>毎回、同じくらいの難しさの素材を使います。</li>
+      <li>リスニング：音声を1分間聞いて書き取り、正しく書けた語の割合（%）。</li>
+      <li>リーディング：洋書を2分間読み、読んだ語数を2で割る（1分あたりの語数）。</li>
+      <li>${esc(s.sub_goal.name || '自分用の指標')}：洋画の1シーンを字幕なしで見て理解度を自己評価し、英語字幕で確かめた理解度。</li>
+      <li>ライティング：英検1級形式の要約か意見文を書き、採点プロンプトのあとに課題と答案を貼ってAIに送る。</li>
+      <li>スピーキング：1分間話してiPhoneの音声入力で文字にし、採点プロンプトのあとにテーマと文字起こしを貼ってAIに送る（発音は評価しない）。</li>
+      <li>AIの返答は「AIの返答を貼る」に貼ると、点数が入ります。</li>
+    </ul></details>
+  </section>
+
+  <section class="card">
+    <div class="step-head">${num(2)}<h2>報告文をコピー</h2></div>
+    <div class="field"><span class="label">計画する週</span>
+      <div class="seg tall">${['this', 'next'].map(k => `<button type="button" data-act="plan-week" data-v="${k}" class="${ui.planWeek === k ? 'on' : ''}">${opts[k].label}<small>${fmtMD(opts[k].from)}〜${fmtMD(addDays(opts[k].ws, 6))}</small></button>`).join('')}</div></div>
+    <p class="note">報告文に入るデータ：英検の成績 ${D.eiken_history.length}回分・小テスト ${Math.min(8, D.tests.length)}回分・直近14日の記録 ${nLogs}件・先週の実績</p>
+    ${warns.length ? `<div class="notice warn"><ul>${warns.map(w => `<li>${w}</li>`).join('')}</ul></div>` : ''}
+    <div class="gap12"></div>
+    <button class="btn primary block" data-act="report-copy">報告文をコピー</button>
+    <div class="center"><button class="link-btn" data-act="report-view">報告文の中身を見る</button></div>
+    <p class="note">コピーしたら、Claude / Gemini のアプリに貼って送ってください。</p>
+  </section>
+
+  <section class="card">
+    <div class="step-head">${num(3)}<h2>AIの返答を貼る</h2></div>
+    <p class="note top">AIが返した計画を貼ると、中身を確かめてから確定できます。確定した計画は、今日の画面に出ます。</p>
+    ${plan ? `<div class="plan-status">${ICON.check}${fmtMD(plan.days[0].date)}〜${fmtMD(addDays(o.ws, 6))} の計画は確定済み${plan.confirmed_at ? `（${fmtYMD(plan.confirmed_at.slice(0, 10))}）` : ''}</div>` : ''}
+    <button class="btn primary block" data-act="paste-open">AIの返答を貼る</button>
+  </section>
+
+  <section class="card">
+    <div class="step-head">${num(4)}<h2>バックアップ</h2></div>
+    <p class="note top">${D.last_backup ? `最後の書き出し：${fmtYMD(D.last_backup.slice(0, 10))} ${esc(D.last_backup.slice(11, 16))}` : 'まだ書き出していません。'}</p>
+    <button class="btn primary block" data-act="backup-export">全データを書き出す</button>
+    <p class="note">共有シートの「"ファイル"に保存」で、iCloud Driveなどに保存しておきましょう。</p>
+  </section>`;
+}
+
+// 小テストの入力欄：入力するたびに保存する
+function onCoachField(e) {
+  const el = e.target;
+  if (el.dataset.coach === 'date') {
+    if (e.type !== 'change' || !isYmd(el.value)) return;
+    ui.testDate = el.value > todayStr() ? todayStr() : el.value;
+    renderCoach();
+    return;
+  }
+  const key = el.dataset.tf;
+  if (!TEST_KEYS.includes(key)) return;
+  let v = toNum(el.value);
+  if (v != null) v = Math.max(0, Math.round(v * 10) / 10);
+  let rec = testOn(ui.testDate);
+  if (!rec) {
+    if (v == null) return;
+    rec = ensureTest(ui.testDate);
+  }
+  rec[key] = v;
+  if (TEST_KEYS.every(k => rec[k] == null)) D.tests = D.tests.filter(x => x !== rec);
+  save();
+  const no = $('#step1-no');
+  if (no) {
+    const ok = hasTestValue(testOn(ui.testDate));
+    no.classList.toggle('done', ok);
+    no.innerHTML = ok ? ICON.check : '1';
+  }
+}
+
+/* ---- 報告文 ---- */
+// 小さい要素は1行に、大きい要素は改行して、読みやすいJSONにする
+function pretty(v, ind = '') {
+  const pad = ind + '  ';
+  const isPrim = x => x === null || typeof x !== 'object';
+  const isFlat = o => Object.values(o).every(x => isPrim(x) || (Array.isArray(x) && x.every(isPrim)) || (isObj(x) && Object.values(x).every(isPrim)));
+  if (Array.isArray(v)) {
+    if (!v.length) return '[]';
+    if (v.every(isPrim)) return JSON.stringify(v);
+    return '[\n' + v.map(x => pad + (isObj(x) && isFlat(x) ? JSON.stringify(x) : pretty(x, pad))).join(',\n') + '\n' + ind + ']';
+  }
+  if (isObj(v)) {
+    if (isFlat(v) && JSON.stringify(v).length <= 110) return JSON.stringify(v);
+    return '{\n' + Object.entries(v).map(([k, x]) => `${pad}${JSON.stringify(k)}: ${pretty(x, pad)}`).join(',\n') + '\n' + ind + '}';
+  }
+  return JSON.stringify(v);
+}
+
+function buildReport(key) {
+  const today = todayStr();
+  const o = planWeekOptions()[key] || planWeekOptions().this;
+  const ws = o.ws, from = o.from, end = addDays(ws, 6);
+  const nDays = daysBetween(from, end) + 1;
+  const s = D.settings, g = s.goal, sg = s.sub_goal, tm = s.time;
+  const testDate = testDateOfWeek(ws);
+  const prevWs = addDays(ws, -7);
+  const lw = weekStats(prevWs);
+  const latestSub = D.tests.filter(t => t.sub_goal_pct != null).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const lastPlan = D.plans.filter(p => p.week_start < ws).sort((a, b) => b.week_start.localeCompare(a.week_start))[0];
+
+  const data = {
+    today,
+    plan_week: { start: from, end },
+    goal: {
+      grade: g.grade,
+      target_cse: g.target_cse,
+      deadline: g.deadline || null,
+      days_left: isYmd(g.deadline) ? daysBetween(today, g.deadline) : null,
+    },
+    sub_goal: { name: sg.name, unit: sg.unit, target: sg.target, current: latestSub ? latestSub.sub_goal_pct : sg.current },
+    time: { nagara_min_per_day: tm.nagara_min_per_day, focus_min: { ...tm.focus_min } },
+    eiken_history: D.eiken_history.filter(e => e.date).slice().sort((a, b) => a.date.localeCompare(b.date))
+      .map(e => ({ date: e.date, grade: e.grade, cse: e.cse, result: e.result })),
+    menus: visibleMenus().map(m => ({ id: m.id, name: m.name, skills: m.skills, nagara: m.nagara, usual_min: m.usual_min })),
+    last_week: {
+      start: prevWs,
+      end: addDays(prevWs, 6),
+      planned_min: lw.plan ? lw.plannedTotal : null,
+      actual_min: lw.actualTotal,
+      rate: lw.plan && lw.plannedTotal ? Math.round((lw.actualTotal / lw.plannedTotal) * 100) / 100 : null,
+    },
+    logs_last_14_days: D.logs.filter(l => l.date >= addDays(today, -13) && l.date <= today)
+      .slice().sort((a, b) => a.date.localeCompare(b.date))
+      .map(l => {
+        const m = menuById(l.menu_id);
+        const x = { date: l.date, menu_id: l.menu_id, slot: l.slot, min: l.min, feel: l.feel, memo: l.memo };
+        if (!m || m.deleted) x.name = m ? m.name : '';
+        return x;
+      }),
+    tests: D.tests.filter(hasTestValue).slice(-8).map(t => ({
+      date: t.date, dictation_pct: t.dictation_pct, reading_wpm: t.reading_wpm,
+      writing_score: t.writing_score, writing_max: t.writing_max,
+      speaking_score: t.speaking_score, speaking_max: t.speaking_max, sub_goal_pct: t.sub_goal_pct,
+    })),
+  };
+  if (lastPlan) data.last_plan = { week_start: lastPlan.week_start, focus_skills: lastPlan.focus_skills, summary: lastPlan.summary };
+
+  const rules = [
+    '- 1日の時間は「ながら枠」と「集中枠」に分ける',
+    `  - ながら枠：毎日${tm.nagara_min_per_day}分。ランニングや家事をしながらの聞き流し。nagara が true の学習だけを入れる`,
+    '  - 集中枠：曜日ごとの分数（time.focus_min）を超えない',
+  ];
+  if (testDate >= from) {
+    const left = Math.max(0, (tm.focus_min[s.test_day] || 0) - TEST_MIN);
+    rules.push(`- ${s.test_day}曜（${fmtMD(testDate)}）は集中枠のうち${TEST_MIN}分を小テストにあてる。小テストは days に入れず、その日の focus は合計${left}分以内にする`);
+  }
+  rules.push(
+    '- 学習は menus にあるものから選び、menu_id で指定する（skills：R=リーディング、L=リスニング、W=ライティング、S=スピーキング、V=語彙）',
+    '- 弱い技能に時間を厚く配分する。小テストと先週の実績から、配分を毎週見直す',
+    '- このペースで期限までに目標に届かないと判断したら、on_track を false にし、理由と対策を on_track_comment に書く',
+    '- 返答は「返答の形式」のJSONだけを、1つのコードブロックで返す',
+  );
+
+  const nMenu = visibleMenus().find(m => m.nagara);
+  const fMenus = visibleMenus().filter(m => !m.nagara).slice(0, 2);
+  const example = {
+    type: 'weekly_plan',
+    week_start: ws,
+    summary: 'この週の方針（2〜3文）',
+    focus_skills: ['W', 'L'],
+    on_track: true,
+    on_track_comment: 'このペースで目標に届くかの見立て',
+    days: [{
+      date: from,
+      nagara: [{ menu_id: nMenu ? nMenu.id : 'menu_id', min: tm.nagara_min_per_day, note: '' }],
+      focus: (fMenus.length ? fMenus : [{ id: 'menu_id' }]).map(m => ({ menu_id: m.id, min: 10, note: '' })),
+    }],
+    advice: ['具体的なアドバイスを1〜3個'],
+  };
+
+  return `# MIND THE GAP コーチ面談レポート（${today}）
+
+あなたは英検対策の専属コーチです。以下のデータをもとに、${o.label}（${fmtMD(from)}〜${fmtMD(end)}）の学習計画を立ててください。
+
+## 守るルール
+${rules.join('\n')}
+
+## データ
+${FENCE}json
+${pretty(data)}
+${FENCE}
+
+## 返答の形式
+${FENCE}json
+${pretty(example)}
+${FENCE}
+- week_start は "${ws}"（その週の月曜）のまま
+- days には ${from}〜${end} の${nDays}日分を、日付順に入れる（上は1日分だけの例）
+- note には、その日に何をどれだけやるか（教材・範囲など）を短く書く。なければ空でよい
+- summary は2〜3文、advice は1〜3個。どちらも日本語で書く
+`;
+}
+
+async function copyReport() {
+  await copyPrompt(buildReport(ui.planWeek), '報告文をコピーしました。Claude / Gemini のアプリに貼って送ってください');
+  ui.reportCopied = true;
+  if (ui.tab === 'coach') renderCoach();
+}
+function openReportSheet() {
+  openSheet({
+    title: '報告文',
+    body: `<textarea class="copybox" readonly aria-label="報告文">${esc(buildReport(ui.planWeek))}</textarea>`,
+    buttons: [
+      { label: '閉じる', onClick: closeSheet },
+      { label: 'コピー', cls: 'primary', onClick: () => { closeSheet(); copyReport(); } },
+    ],
+  });
 }
 
 /* ========== 画面：設定 ========== */
@@ -930,7 +1589,7 @@ function renderSettings() {
     <p class="note">Safariは、しばらく開かないサイトのデータを消すことがあります。面談の最後に書き出して、「ファイル」アプリ（iCloud Driveなど）に保存しておきましょう。読み込むと、今のデータは置き換わります。</p>
   </section>
 
-  <p class="foot">MIND THE GAP（制作ステップ1）<br>データはこの端末のブラウザの中だけに保存され、外には送られません。</p>`;
+  <p class="foot">MIND THE GAP（制作ステップ2）<br>データはこの端末のブラウザの中だけに保存され、外には送られません。</p>`;
 }
 
 function timeSumHTML() {
@@ -973,6 +1632,7 @@ function setPath(obj, path, val) {
 }
 function onField(e) {
   const el = e.target;
+  if (el.dataset && (el.dataset.tf || el.dataset.coach)) { onCoachField(e); return; }
   const path = el.dataset && el.dataset.path;
   if (!path || !path.startsWith('settings.')) return;
   const type = el.dataset.type;
@@ -1136,9 +1796,123 @@ function handlePaste(sh) {
     openEikenSheet(dup >= 0 ? dup : null, preset, note);
     return;
   }
-  const later = { weekly_plan: '来週の計画（weekly_plan）', test_score: '小テストの採点（test_score）' };
-  if (later[obj.type]) return sheetErr(sh, `これは${later[obj.type]}の返答です。面談画面（制作ステップ2）で読み込めるようになります。`);
+  if (obj.type === 'weekly_plan') {
+    const p = normPlan(obj);
+    if (!p || !p.days.length) return sheetErr(sh, '計画の中身（days）が読めませんでした。AIの返答をまるごと貼ってください');
+    closeSheet(true);
+    openPlanPreview(p, Array.isArray(obj.days) ? obj.days.length : p.days.length);
+    return;
+  }
+  if (obj.type === 'test_score') {
+    const sc = normScore(obj);
+    if (!sc) return sheetErr(sh, '採点結果（skill と score）が読めませんでした');
+    closeSheet(true);
+    openScorePreview(sc);
+    return;
+  }
   return sheetErr(sh, '返答の種類（"type"）がわかりませんでした。アプリのプロンプトで頼んだ返答を貼ってください');
+}
+
+/* ---- 計画のプレビューと確定 ---- */
+function planWarnings(p) {
+  const w = [];
+  const unknown = new Set(), notNagara = new Set(), over = [];
+  const tm = D.settings.time;
+  const testDate = testDateOfWeek(p.week_start);
+  for (const d of p.days) {
+    for (const it of d.nagara) {
+      const m = menuById(it.menu_id);
+      if (!m || m.deleted) unknown.add(it.menu_id);
+      else if (!m.nagara) notNagara.add(m.name);
+    }
+    for (const it of d.focus) {
+      const m = menuById(it.menu_id);
+      if (!m || m.deleted) unknown.add(it.menu_id);
+    }
+    const nCap = tm.nagara_min_per_day;
+    const fCap = Math.max(0, focusCap(d.date) - (d.date === testDate ? TEST_MIN : 0));
+    if (itemsMin(d.nagara) > nCap) over.push(`${fmtMD(d.date)} ながら${itemsMin(d.nagara)}分（${nCap}分まで）`);
+    if (itemsMin(d.focus) > fCap) over.push(`${fmtMD(d.date)} 集中${itemsMin(d.focus)}分（${fCap}分まで）`);
+  }
+  if (unknown.size) w.push(`メニューにない学習が入っています：${[...unknown].join('、')}（この項目はタップで記録できません）`);
+  if (notNagara.size) w.push(`「ながら可」でない学習が、ながら枠に入っています：${[...notNagara].join('、')}`);
+  if (over.length) w.push(`使える時間を超えている日があります：${over.join('／')}`);
+  if (planByWeek(p.week_start)) w.push('この週の計画はすでにあります。確定すると置き換わります。');
+  if (addDays(p.week_start, 6) < todayStr()) w.push('過去の週の計画です。');
+  return w;
+}
+
+function aiBlock(plan) {
+  const comment = plan.on_track_comment ? `<span>${esc(plan.on_track_comment)}</span>` : '';
+  const ot = plan.on_track === false
+    ? `<div class="ontrack warn">${ICON.warn}<div><b>このままだと目標に届かない見込み</b>${comment}</div></div>`
+    : plan.on_track === true
+      ? `<div class="ontrack ok">${ICON.check}<div><b>このペースで目標に届く見込み</b>${comment}</div></div>`
+      : '';
+  return `<div class="ai">
+    <div class="ai-head"><span>AIコーチの方針</span>${plan.focus_skills.length ? `<span class="ai-focus">重点 ${skillTags(plan.focus_skills)}</span>` : ''}</div>
+    ${plan.summary ? `<p>${esc(plan.summary)}</p>` : ''}
+    ${ot}
+    ${plan.advice.length ? `<ul class="advice">${plan.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+
+function openPlanPreview(p, rawDays) {
+  const warns = planWarnings(p);
+  if (rawDays > p.days.length) warns.push(`${rawDays - p.days.length}日分は、週の外の日付か重複だったので外しました。`);
+  const item = (it, slot) => {
+    const m = menuById(it.menu_id);
+    return `<span><i class="${slot === 'focus' ? 'f' : 'n'}"></i>${esc(m ? m.name : it.menu_id)} ${it.min}</span>`;
+  };
+  openSheet({
+    title: '計画を確かめる',
+    body: `<p class="pv-week">${fmtMD(p.week_start)}〜${fmtMD(addDays(p.week_start, 6))} の計画（${p.days.length}日分）</p>
+      ${aiBlock(p)}
+      <div class="pv-days">${p.days.map(d => `<div class="pv-day">
+        <div class="pv-day-head"><b>${fmtJPDay(d.date)}</b><span>ながら${itemsMin(d.nagara)}分・集中${itemsMin(d.focus)}分</span></div>
+        <div class="pv-items">${d.nagara.map(it => item(it, 'nagara')).join('')}${d.focus.map(it => item(it, 'focus')).join('')}</div>
+      </div>`).join('')}</div>
+      <div class="legend"><span><i style="--c:var(--slot-n)"></i>ながら枠</span><span><i style="--c:var(--slot-f)"></i>集中枠</span></div>
+      ${warns.length ? `<div class="notice warn"><ul>${warns.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`,
+    buttons: [
+      { label: 'キャンセル', onClick: closeSheet },
+      { label: 'この計画で確定', cls: 'primary', onClick: () => {
+        p.confirmed_at = nowStamp();
+        D.plans = D.plans.filter(x => x.week_start !== p.week_start);
+        D.plans.push(p);
+        D.plans.sort((a, b) => a.week_start.localeCompare(b.week_start));
+        save(); closeSheet(); render(); toast('計画を確定しました。今日の画面に出ます');
+      } },
+    ],
+  });
+}
+
+/* ---- 採点結果（ライティング・スピーキング）の記録 ---- */
+function openScorePreview(sc) {
+  const today = todayStr();
+  const k = sc.skill === 'W' ? 'writing' : 'speaking';
+  const label = sc.skill === 'W' ? 'ライティング' : 'スピーキング';
+  const date0 = sc.date && sc.date <= today ? sc.date : ui.testDate;
+  const old = testOn(date0);
+  openSheet({
+    title: '採点結果を記録',
+    body: `<div class="score-big"><span>${label}</span><b>${fmtN(sc.score)}</b><span>/ ${fmtN(sc.max)}点</span></div>
+      ${sc.comment ? `<p class="notice">${esc(sc.comment)}</p>` : ''}
+      <div class="field"><label for="s-date">小テストの日付</label><input type="date" id="s-date" name="date" value="${date0}" max="${today}"></div>
+      ${old && old[`${k}_score`] != null ? `<p class="note">${fmtMD(date0)}の${label}には ${fmtN(old[`${k}_score`])} / ${fmtN(old[`${k}_max`])} が記録されています。記録すると上書きします。</p>` : ''}`,
+    buttons: [
+      { label: 'キャンセル', onClick: closeSheet },
+      { label: '記録する', cls: 'primary', onClick: sh => {
+        const date = $('input[name=date]', sh).value;
+        if (!isYmd(date) || date > today) return sheetErr(sh, '小テストの日付を入れてください');
+        const rec = ensureTest(date);
+        rec[`${k}_score`] = sc.score;
+        rec[`${k}_max`] = sc.max;
+        ui.testDate = date;
+        save(); closeSheet(); render(); toast(`${label}の点数を記録しました`);
+      } },
+    ],
+  });
 }
 
 /* ---- 学習メニュー ---- */
@@ -1362,6 +2136,13 @@ const ACTIONS = {
   'menu-up': el => moveMenu(el.dataset.id, -1),
   'menu-down': el => moveMenu(el.dataset.id, 1),
   'backup-export': () => exportBackup(),
+  'plan-rec': el => recPlanItem(el),
+  'plan-week': el => { ui.planWeek = el.dataset.v === 'next' ? 'next' : 'this'; ui.reportCopied = false; renderCoach(); },
+  'report-copy': () => copyReport(),
+  'report-view': () => openReportSheet(),
+  'score-prompt': el => copyPrompt(
+    el.dataset.skill === 'S' ? promptSpeaking(ui.testDate) : promptWriting(ui.testDate),
+    'コピーしました。最後に課題（テーマ）と答案を書き足して、AIに送ってください'),
 };
 
 document.addEventListener('click', e => {
