@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="MIND THE GAP">
+<title>MIND THE GAP</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --page:#f4f4f1;--surface:#fff;--surface-2:#efefeb;--field:#f8f8f6;--ghost:rgba(11,11,11,.07);
+  --ink:#191919;--ink-2:#666;--ink-3:#8f8f8f;--hair:rgba(11,11,11,.10);
+  --primary:#1b64be;--on-primary:#fff;--link:#1b64be;
+  --edge:#f2c230;
+  --good:#0aac23;--good-ink:#006c10;--danger:#dc3c3d;
+  --sk-R:#257de0;--sk-L:#f47230;--sk-W:#00b894;--sk-S:#f2a600;--sk-V:#ee7fac;
+  --slot-n:#84b9f3;--slot-f:#1b64be;
+  --toast:#1f1f1f;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page:#0b0b0b;--surface:#191919;--surface-2:#262626;--field:#111;--ghost:rgba(255,255,255,.08);
+    --ink:#efefef;--ink-2:#9c9c9c;--ink-3:#6f6f6f;--hair:rgba(255,255,255,.10);
+    --primary:#2370cd;--link:#6aabf1;
+    --good-ink:#53c556;--danger:#eb6263;
+    --sk-R:#338ced;--sk-L:#e76624;--sk-W:#00a888;--sk-S:#d28e05;--sk-V:#e24d8b;
+    --slot-n:#1b64be;--slot-f:#6aabf1;
+    --toast:#2e2e2e;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+body.noscroll{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ヘッダー・ページ */
+.appbar{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 20px 0}
+.wordmark{font-weight:800;letter-spacing:.16em;font-size:15px}
+.edge-line{width:56px;height:4px;border-radius:2px;background:var(--edge);margin-top:6px}
+#view{max-width:560px;margin:0 auto;padding:4px 16px calc(100px + env(safe-area-inset-bottom))}
+.page-title{font-size:26px;font-weight:800;margin:16px 4px 4px}
+
+/* カード */
+.card{background:var(--surface);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 0 0 1px var(--hair)}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card h2{margin:0;font-size:17px;font-weight:700}
+.card>h2{margin-bottom:10px}
+.head-num{font-size:13px;color:var(--ink-2)}
+.head-num b{font-size:16px;color:var(--ink);margin:0 1px}
+.note{font-size:12px;color:var(--ink-2);margin:10px 0 0;line-height:1.6}
+.note.top{margin:-4px 0 12px}
+.lead{margin:12px 0 14px;font-size:15px;line-height:1.6}
+.empty-s{color:var(--ink-2);font-size:14px;margin:4px 0 12px}
+.muted{color:var(--ink-2)}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:600;text-decoration:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.btn:active{transform:scale(.98);filter:brightness(.95)}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.danger{color:var(--danger);background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+.btn.block{display:flex;width:100%}
+.btn.small{min-height:38px;padding:0 14px;font-size:14px}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn-row .btn{white-space:normal;line-height:1.3;padding:6px 10px;font-size:15px}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:0;background:var(--surface-2);display:inline-grid;place-items:center;flex:none;padding:0}
+.icon-btn:disabled{opacity:.3}
+.icon-btn svg{width:22px;height:22px}
+.link-btn{border:0;background:none;color:var(--link);font-size:13px;font-weight:600;padding:2px 8px;min-height:30px}
+
+/* メーター（細い棒） */
+.meter{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+@supports (background:color-mix(in srgb,red 50%,blue)){
+  .meter{background:color-mix(in srgb,var(--fill) 18%,var(--surface))}
+}
+.meter>b{display:block;height:100%;border-radius:4px;background:var(--fill);transition:width .3s}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+
+/* GAP */
+.gap-card{position:relative;overflow:hidden;padding-top:22px}
+.gap-card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--edge)}
+.gap-top{display:flex;align-items:center;gap:8px}
+.eyebrow{font-weight:800;letter-spacing:.16em;font-size:13px}
+.gap-meta{color:var(--ink-2);font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--surface-2);white-space:nowrap}
+.pill b{font-size:16px;margin:0 2px}
+.pill.warn{color:var(--danger)}
+.gap-hero{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px}
+.gap-pre{font-size:15px;color:var(--ink-2);font-weight:600}
+.gap-num{font-size:48px;font-weight:700;line-height:1.05}
+.gap-unit{font-size:15px;color:var(--ink-2);font-weight:600}
+.gap-hero.done{color:var(--good-ink);align-items:center}
+.gap-hero.done .gap-num{font-size:34px}
+.gap-hero.done svg{width:34px;height:34px}
+.gap-sub{margin:4px 0 14px;color:var(--ink-2);font-size:13px;line-height:1.6}
+.skrows{display:grid;gap:12px;border-top:1px solid var(--hair);padding-top:14px}
+.skrow{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;column-gap:12px;row-gap:6px}
+.skrow-name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:14px;min-width:0}
+.skrow-name span{color:var(--ink-2);font-size:13px}
+.skrow-name .older{font-size:11px;color:var(--ink-3)}
+.skrow-nums{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.skrow-nums span{color:var(--ink-3);font-weight:400;font-size:13px}
+.skrow-gap{font-size:13px;color:var(--ink-2);min-width:68px;text-align:right}
+.skrow-gap b{color:var(--ink);font-size:15px;margin-left:2px}
+.skrow .meter{grid-column:1/-1}
+.ok{color:var(--good-ink);font-weight:700;display:inline-flex;align-items:center;gap:2px}
+.ok svg{width:14px;height:14px}
+
+/* バックアップのお知らせ */
+.banner{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border-radius:14px;padding:10px 10px 10px 14px;font-size:14px;margin:12px 0;box-shadow:0 0 0 1px var(--hair),inset 4px 0 0 var(--edge)}
+
+/* 日付の切り替え */
+.daybar{display:flex;align-items:center;gap:8px;margin:22px 0 4px}
+.daybar-mid{flex:1;text-align:center;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.daybar-date{font-size:19px;font-weight:700;line-height:1.3}
+.daybar-sub{font-size:12px;color:var(--ink-2)}
+
+/* 今日の計画（枠） */
+.empty-plan{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--surface-2);border-radius:12px;padding:12px 12px 12px 14px;margin-bottom:16px}
+.empty-plan p{margin:0;font-size:14px;line-height:1.5}
+.slots{display:grid;gap:14px}
+.slot-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:6px}
+.slot-num{font-variant-numeric:tabular-nums;color:var(--ink-2);display:inline-flex;align-items:center;gap:4px}
+.slot-num b{color:var(--ink);font-size:16px}
+.slot-num .plus{color:var(--good-ink);font-weight:600}
+.slot-num svg{width:16px;height:16px;color:var(--good-ink)}
+
+/* 学習メニューのボタン */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu-btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:74px;padding:10px 12px;border-radius:14px;border:0;background:var(--surface-2);text-align:left;user-select:none;-webkit-user-select:none}
+.menu-btn:active{transform:scale(.97);filter:brightness(.94)}
+.menu-btn.just{animation:pop .6s ease-out}
+@keyframes pop{0%{box-shadow:0 0 0 0 var(--primary)}100%{box-shadow:0 0 0 12px transparent}}
+.mb-name{font-size:15px;font-weight:700;line-height:1.3}
+.mb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:12px;color:var(--ink-2)}
+.sk{display:inline-flex;align-items:center;gap:3px}
+.sk i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tag-n,.slot-tag{padding:0 7px;border-radius:6px;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface)}
+@supports (background:color-mix(in srgb,red 50%,blue)){
+  .tag-n,.slot-tag.nagara{background:color-mix(in srgb,var(--slot-n) 30%,transparent)}
+  .slot-tag.focus{background:color-mix(in srgb,var(--slot-f) 20%,transparent)}
+}
+
+/* 記録の一覧 */
+.loglist,.elist,.mlist{list-style:none;margin:0;padding:0}
+.loglist li+li,.elist li+li,.mlist li+li{border-top:1px solid var(--hair)}
+.logrow{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 0;border:0;background:none;text-align:left}
+.lr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lr-name{font-weight:600;font-size:15px}
+.lr-sub{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);min-width:0}
+.lr-sub .memo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-sub .feel{font-size:14px;color:var(--ink)}
+.lr-min{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lr-min small{font-size:12px;font-weight:600;color:var(--ink-2);margin-left:1px}
+.logrow>svg{width:18px;height:18px;color:var(--ink-3);flex:none}
+
+/* 今週の様子 */
+.week-sum{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.week-sum .big{font-size:32px;font-weight:700;margin-right:2px}
+.week-rate{font-size:13px;color:var(--ink-2)}
+.week-rate b{font-size:16px;color:var(--ink)}
+.wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 8px}
+.wb{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:8px 0 4px;border-radius:10px}
+.wb.sel{background:var(--surface-2)}
+.wb:disabled{opacity:.4;cursor:default}
+.wb-bar{position:relative;width:18px;height:60px;display:flex;flex-direction:column-reverse;gap:2px}
+.wb-bar .cap{position:absolute;left:0;right:0;bottom:0;border-radius:4px;background:var(--ghost)}
+.wb-bar .seg-n,.wb-bar .seg-f{position:relative;display:block;width:100%;border-radius:3px}
+.wb-bar .seg-n{background:var(--slot-n)}
+.wb-bar .seg-f{background:var(--slot-f)}
+.wb-day{font-size:12px;font-weight:600}
+.wb-min{font-size:11px;color:var(--ink-2);min-height:16px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+
+/* フォーム */
+.field{margin:16px 0 0}
+.card>h2+.field,.card>.note.top+.field{margin-top:0}
+.field>label,.label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+input[type=text],input[type=number],input[type=date],select,textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--hair);background:var(--field);font-size:16px;-webkit-appearance:none;appearance:none}
+input[type=date]{text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+select{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline-offset:1px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mini{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.mini>span{display:flex;align-items:center;justify-content:center;gap:4px}
+.mini input{text-align:center;padding:10px 4px}
+.sum-line{margin-top:8px;font-size:14px;color:var(--ink-2);text-align:right}
+.sum-line b{font-size:17px;color:var(--ink);margin:0 2px}
+.input-unit{display:flex;align-items:center;gap:8px}
+.input-unit input{max-width:120px;text-align:center}
+
+/* 英検の成績 */
+.elist{margin-bottom:12px}
+.erow{display:flex;flex-direction:column;gap:4px;width:100%;padding:10px 0;border:0;background:none;text-align:left;min-height:58px}
+.erow-top{display:flex;gap:8px;align-items:baseline;font-size:15px;flex-wrap:wrap}
+.result{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--surface-2);color:var(--ink-2)}
+.result.pass{color:var(--good-ink);font-weight:600}
+.erow-cse{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums;width:100%}
+.erow-cse span{display:inline-flex;align-items:center;gap:4px}
+.erow-cse .tot{color:var(--ink);font-weight:600;margin-left:auto}
+
+/* 学習メニューの一覧（設定） */
+.mlist{margin-bottom:12px}
+.mlist li{display:flex;align-items:center;gap:6px}
+.mmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:10px 0;border:0;background:none;text-align:left;min-height:58px}
+.mmain .nm{font-weight:600}
+.mmain .mt{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12px;color:var(--ink-2);align-items:center}
+.reorder{display:flex;gap:4px}
+.reorder button{width:44px;height:44px;border-radius:10px;border:0;background:var(--surface-2);display:grid;place-items:center;padding:0}
+.reorder button:disabled{opacity:.25}
+.reorder svg{width:18px;height:18px}
+
+/* トグル・スイッチ・セグメント・ステッパー */
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.tgl{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--hair);background:var(--surface);font-size:14px}
+.tgl[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.switch-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.switch-row small{display:block;font-size:12px;color:var(--ink-2);font-weight:400;margin-top:2px}
+.switch{position:relative;display:inline-block;width:52px;height:32px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--hair);transition:background .2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked+span{background:var(--good)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+.seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;font-size:16px;font-weight:600;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seg button:disabled{opacity:.35}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .btn{width:64px;padding:0;font-size:17px}
+.stepper-val{flex:1;display:flex;align-items:center;justify-content:center;gap:4px}
+.stepper-val input{text-align:center;font-size:24px;font-weight:700;max-width:110px;padding:6px}
+.stepper-val span{color:var(--ink-2)}
+.chips{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.chip{min-height:40px;min-width:0;padding:0;border-radius:20px;border:1px solid var(--hair);background:var(--surface);font-size:15px}
+.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+/* シート（下から出る画面） */
+.sheet-wrap{position:fixed;inset:0;z-index:50}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:calc(100% - 28px);display:flex;flex-direction:column;background:var(--surface);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.sheet-wrap.open .sheet{transform:none}
+.sheet-wrap.open .sheet-bg{opacity:1}
+.sheet-wrap.closing{pointer-events:none}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:12px 12px 4px 20px}
+.sheet-head h3{flex:1;margin:0;font-size:18px;line-height:1.35}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px 12px}
+.sheet-body>.field:first-child{margin-top:8px}
+.sheet-err{color:var(--danger);font-size:14px;padding:0 20px}
+.sheet-err:not(:empty){padding:8px 20px}
+.sheet-foot{display:flex;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--hair)}
+.sheet-foot .btn{flex:1}
+.sheet-foot .btn.danger{flex:0 0 auto}
+.notice{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin:8px 0 0}
+.copybox{font-size:14px;min-height:240px}
+
+/* 下のタブ */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .tabbar{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
+}
+.tabbar-in{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
+.tabbar button{border:0;background:none;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink-3)}
+.tabbar button[aria-current=page]{color:var(--primary)}
+.tabbar svg{width:25px;height:25px}
+
+/* トースト */
+.toast{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--toast);color:#fff;border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);z-index:70;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast span{flex:1;font-size:15px;line-height:1.4;padding:6px 0}
+.toast button{border:0;background:none;color:#8cc0ff;font-weight:700;min-height:44px;padding:0 14px;font-size:15px}
+.placeholder p{margin:0 0 10px;line-height:1.7}
+.foot{font-size:12px;color:var(--ink-3);text-align:center;margin:20px 8px;line-height:1.7}
+.file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="wordmark">MIND THE GAP</div>
+  <div class="edge-line"></div>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabbar" aria-label="画面の切り替え">
+  <div class="tabbar-in">
+    <button data-act="tab" data-tab="today"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>今日</button>
+    <button data-act="tab" data-tab="trend"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 2.5 5-6"/></svg>推移</button>
+    <button data-act="tab" data-tab="coach"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5c0 4.1-3.6 7.5-8 7.5a8.6 8.6 0 0 1-3.2-.6L4 20l1.3-3.8A7.2 7.2 0 0 1 4 11.5C4 7.4 7.6 4 12 4s8 3.4 8 7.5z"/></svg>面談</button>
+    <button data-act="tab" data-tab="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>設定</button>
+  </div>
+</nav>
+
+<input type="file" id="import-file" class="file-input" tabindex="-1" aria-hidden="true">
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ========== 定数 ========== */
+const STORE_KEY = 'mindthegap_v1';
+const TABS = ['today', 'trend', 'coach', 'settings'];
+const DOW = ['日', '月', '火', '水', '木', '金', '土'];   // Date.getDay() の順
+const WEEK = ['月', '火', '水', '木', '金', '土', '日'];  // 週の並び（月曜はじまり）
+const SKILLS = { R: 'リーディング', L: 'リスニング', W: 'ライティング', S: 'スピーキング', V: '語彙' };
+const SKILL_SHORT = { R: 'R', L: 'L', W: 'W', S: 'S', V: '語彙' };
+const CSE_KEYS = ['R', 'L', 'W', 'S'];
+const GRADES = ['1級', '準1級', '2級', '準2級プラス', '準2級', '3級', '4級', '5級'];
+const RESULTS = ['合格', '一次合格', '二次不合格', '一次不合格'];
+const FEELS = ['◎', '○', '△'];
+const QUICK_MIN = [5, 10, 15, 20, 30, 45, 60];
+
+const DEFAULT_MENUS = [
+  { id: 'movie_en_sub', name: '洋画（英語字幕）',       skills: ['L'],      nagara: false, usual_min: 20 },
+  { id: 'movie_no_sub', name: '洋画（字幕なし）',       skills: ['L'],      nagara: false, usual_min: 20 },
+  { id: 'podcast',      name: 'ポッドキャスト',         skills: ['L'],      nagara: true,  usual_min: 30 },
+  { id: 'novel',        name: '洋書',                   skills: ['R'],      nagara: false, usual_min: 15 },
+  { id: 'vocab',        name: '英検の単語帳',           skills: ['V'],      nagara: false, usual_min: 10 },
+  { id: 'shunkan',      name: '瞬間英作文',             skills: ['S', 'W'], nagara: false, usual_min: 10 },
+  { id: 'shadowing',    name: 'シャドーイング',         skills: ['L', 'S'], nagara: false, usual_min: 10 },
+  { id: 'writing',      name: '英作文（要約・意見文）', skills: ['W'],      nagara: false, usual_min: 20 },
+  { id: 'conversation', name: '英会話（AIなど）',       skills: ['S'],      nagara: false, usual_min: 15 },
+  { id: 'past_exam',    name: '英検の過去問',           skills: ['R', 'L'], nagara: false, usual_min: 20 },
+];
+
+const FENCE = '```';
+const PROMPT_EIKEN = `添付した英検の成績表（画像）を読み取って、下の形式のJSONだけを、1つのコードブロックで返してください。
+
+## ルール
+- type は "eiken_result" のまま
+- date：一次試験の受験日（YYYY-MM-DD）
+- grade：級（例："1級" "準1級" "2級"）
+- cse：技能別の英検CSEスコア（数値）。R＝リーディング、L＝リスニング、W＝ライティング、S＝スピーキング
+- 二次試験（スピーキング）のスコアが成績表にない場合、S は null
+- total：成績表にある技能のスコアの合計（S が null なら R＋L＋W）
+- result："合格"（二次試験まで合格）、"二次不合格"、"一次合格"（二次試験の結果がまだ／受けていない）、"一次不合格" のどれか
+- 読み取れない値は null にして、推測で埋めない
+
+## 返答の形式
+${FENCE}json
+{
+  "type": "eiken_result",
+  "date": "YYYY-MM-DD",
+  "grade": "1級",
+  "cse": { "R": 0, "L": 0, "W": 0, "S": null, "total": 0 },
+  "result": "一次合格"
+}
+${FENCE}`;
+
+const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  left: svg('<path d="m15 5-7 7 7 7"/>'),
+  right: svg('<path d="m9 5 7 7-7 7"/>'),
+  up: svg('<path d="m5 15 7-7 7 7"/>'),
+  down: svg('<path d="m5 9 7 7 7-7"/>'),
+  check: svg('<path d="m4 12.5 5 5L20 6.5"/>'),
+  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+};
+
+/* ========== 小さな道具 ========== */
+const $ = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const pad2 = n => String(n).padStart(2, '0');
+
+function toNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (v == null) return null;
+  const s = String(v).trim()
+    .replace(/[０-９．－]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/[,，\s]/g, '');
+  if (s === '') return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+const posOrNull = v => { const n = toNum(v); return n != null && n > 0 ? Math.round(n) : null; };
+const clampMin = n => Math.max(0, Math.min(1440, Math.round(n)));
+const fmtN = n => (n == null ? '—' : Number(n).toLocaleString('ja-JP'));
+
+// 日付はすべて端末の時刻（日本時間）で「YYYY-MM-DD」の文字列として扱う
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const todayStr = () => ymd(new Date());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseYmd(s));
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+const weekStart = s => { const d = parseYmd(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
+const dowJP = s => DOW[parseYmd(s).getDay()];
+const fmtMD = s => { const d = parseYmd(s); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const fmtJPDay = s => { const d = parseYmd(s); return `${d.getMonth() + 1}月${d.getDate()}日（${DOW[d.getDay()]}）`; };
+const fmtYMD = s => { if (!isYmd(s)) return '—'; const d = parseYmd(s); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+function normDate(v) {
+  if (typeof v !== 'string') return '';
+  const m = v.trim().match(/^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+  if (!m) return '';
+  const s = `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+  return isYmd(s) ? s : '';
+}
+function nowStamp() {
+  const d = new Date();
+  return `${ymd(d)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+/* ========== データ ========== */
+function defaultData() {
+  return {
+    version: 1,
+    settings: {
+      goal: { grade: '1級', target_cse: { R: null, L: null, W: null, S: null, total: null }, deadline: '' },
+      sub_goal: { name: '洋画を字幕なしで理解', unit: '%', target: 80, current: null },
+      time: {
+        nagara_min_per_day: 30,
+        focus_min: { 月: 30, 火: 30, 水: 10, 木: 30, 金: 10, 土: 30, 日: 30 },
+      },
+      test_day: '日',
+    },
+    eiken_history: [],
+    menus: DEFAULT_MENUS.map(m => ({ ...m, skills: [...m.skills] })),
+    logs: [],
+    plans: [],
+    tests: [],
+    last_backup: null,
+  };
+}
+
+function sumCse(c) {
+  const v = CSE_KEYS.map(k => c[k]).filter(x => x != null);
+  return v.length ? v.reduce((a, b) => a + b, 0) : null;
+}
+
+function normEiken(e) {
+  const c = isObj(e.cse) ? e.cse : {};
+  const cse = { R: posOrNull(c.R), L: posOrNull(c.L), W: posOrNull(c.W), S: posOrNull(c.S) };
+  cse.total = sumCse(cse) ?? posOrNull(c.total ?? e.total);
+  return {
+    date: normDate(e.date),
+    grade: typeof e.grade === 'string' ? e.grade.trim() : '',
+    cse,
+    result: typeof e.result === 'string' ? e.result.trim() : '',
+  };
+}
+
+function normMenu(m) {
+  const name = typeof m.name === 'string' ? m.name.trim() : '';
+  if (!name) return null;
+  const raw = Array.isArray(m.skills) ? m.skills : typeof m.skills === 'string' ? m.skills.split(/[・,、\s]+/) : [];
+  const skills = [...new Set(raw.map(s => (s === '語彙' ? 'V' : String(s).trim().toUpperCase())).filter(s => SKILLS[s]))];
+  const out = {
+    id: typeof m.id === 'string' && m.id ? m.id : 'm_' + uid(),
+    name,
+    skills,
+    nagara: !!m.nagara,
+    usual_min: clampMin(toNum(m.usual_min) ?? 15),
+  };
+  if (m.deleted) out.deleted = true;
+  return out;
+}
+
+function normLog(l) {
+  const date = normDate(l.date);
+  if (!date || typeof l.menu_id !== 'string') return null;
+  return {
+    id: typeof l.id === 'string' && l.id ? l.id : uid(),
+    date,
+    menu_id: l.menu_id,
+    slot: l.slot === 'nagara' ? 'nagara' : 'focus',
+    min: clampMin(toNum(l.min) ?? 0),
+    feel: FEELS.includes(l.feel) ? l.feel : '',
+    memo: typeof l.memo === 'string' ? l.memo : '',
+  };
+}
+
+// 古い形・欠けたデータでも読めるように、足りないところは初期値で埋める
+function normalize(raw) {
+  const d = defaultData();
+  if (!isObj(raw)) return d;
+  const s = isObj(raw.settings) ? raw.settings : {};
+  const g = isObj(s.goal) ? s.goal : {};
+  if (typeof g.grade === 'string' && g.grade.trim()) d.settings.goal.grade = g.grade.trim();
+  const tc = isObj(g.target_cse) ? g.target_cse : {};
+  for (const k of CSE_KEYS) d.settings.goal.target_cse[k] = posOrNull(tc[k]);
+  d.settings.goal.target_cse.total = sumCse(d.settings.goal.target_cse);
+  d.settings.goal.deadline = normDate(g.deadline);
+
+  const sg = isObj(s.sub_goal) ? s.sub_goal : {};
+  if (typeof sg.name === 'string') d.settings.sub_goal.name = sg.name;
+  if (typeof sg.unit === 'string') d.settings.sub_goal.unit = sg.unit;
+  if ('target' in sg) d.settings.sub_goal.target = toNum(sg.target);
+  if ('current' in sg) d.settings.sub_goal.current = toNum(sg.current);
+
+  const t = isObj(s.time) ? s.time : {};
+  const nm = toNum(t.nagara_min_per_day);
+  if (nm != null) d.settings.time.nagara_min_per_day = clampMin(nm);
+  const fm = isObj(t.focus_min) ? t.focus_min : {};
+  for (const w of WEEK) { const v = toNum(fm[w]); if (v != null) d.settings.time.focus_min[w] = clampMin(v); }
+  if (WEEK.includes(s.test_day)) d.settings.test_day = s.test_day;
+
+  if (Array.isArray(raw.eiken_history)) d.eiken_history = raw.eiken_history.filter(isObj).map(normEiken);
+  if (Array.isArray(raw.menus)) d.menus = raw.menus.filter(isObj).map(normMenu).filter(Boolean);
+  if (Array.isArray(raw.logs)) d.logs = raw.logs.filter(isObj).map(normLog).filter(Boolean);
+  if (Array.isArray(raw.plans)) d.plans = raw.plans.filter(isObj);
+  if (Array.isArray(raw.tests)) d.tests = raw.tests.filter(isObj);
+  d.last_backup = typeof raw.last_backup === 'string' ? raw.last_backup : null;
+  return d;
+}
+
+function load() {
+  let s = null;
+  try { s = localStorage.getItem(STORE_KEY); } catch (e) { return defaultData(); }
+  if (!s) return defaultData();
+  try {
+    return normalize(JSON.parse(s));
+  } catch (e) {
+    // 壊れたデータは消さずに別のキーへ退避しておく
+    try { localStorage.setItem(STORE_KEY + '_broken_' + Date.now(), s); } catch (_) {}
+    return defaultData();
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(D));
+    return true;
+  } catch (e) {
+    toast('保存できませんでした。ブラウザの設定や空き容量を確認してください');
+    return false;
+  }
+}
+
+/* ========== 状態 ========== */
+let D = load();
+const ui = {
+  tab: TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today',
+  date: todayStr(),
+  followToday: true,   // 「今日」を見ているあいだは、日付が変わったら自動で次の日へ
+};
+const view = $('#view');
+
+const menuById = id => D.menus.find(m => m.id === id) || null;
+const visibleMenus = () => D.menus.filter(m => !m.deleted);
+const logsOn = date => D.logs.filter(l => l.date === date);
+const sumMin = (logs, slot) => logs.filter(l => !slot || l.slot === slot).reduce((s, l) => s + (l.min || 0), 0);
+const focusCap = date => D.settings.time.focus_min[dowJP(date)] ?? 0;
+const skillTags = skills => skills.map(k => `<span class="sk"><i style="--c:var(--sk-${k})"></i>${SKILL_SHORT[k]}</span>`).join('');
+
+/* ========== GAPの計算 ========== */
+function calcGap() {
+  const t = D.settings.goal.target_cse;
+  const hist = D.eiken_history.filter(e => e.date).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const latest = hist[0] || null;
+  // 技能ごとに「いちばん新しい値」を使う（二次を受けていない回は、前の回のSを使う）
+  const rows = CSE_KEYS.map(k => {
+    const from = hist.find(e => e.cse[k] != null) || null;
+    return { k, target: t[k], cur: from ? from.cse[k] : null, from, older: !!(from && latest && from !== latest) };
+  });
+  // 合計は「最新の回」どうしで比べる。Sがない回は一次（R+L+W）だけで比べる
+  let cur = null, tgt = null, scope = '';
+  if (latest) {
+    const hasS = latest.cse.S != null && t.S != null;
+    const ks = hasS ? CSE_KEYS : ['R', 'L', 'W'];
+    if (ks.every(k => latest.cse[k] != null && t[k] != null)) {
+      cur = ks.reduce((s, k) => s + latest.cse[k], 0);
+      tgt = ks.reduce((s, k) => s + t[k], 0);
+      scope = hasS ? '4技能の合計' : '一次（R＋L＋W）の合計';
+    }
+  }
+  return { latest, rows, cur, tgt, gap: cur != null ? tgt - cur : null, scope, hasTarget: CSE_KEYS.some(k => t[k] != null) };
+}
+
+/* ========== 画面：今日 ========== */
+function renderToday() {
+  const today = todayStr();
+  if (ui.date > today) ui.date = today;
+  const date = ui.date;
+  const isToday = date === today;
+  view.innerHTML = backupBanner() + gapCard() + dayBar(date, isToday) + planCard(date, isToday)
+    + recordCard(date, isToday) + logsCard(date, isToday) + weekCard(date);
+}
+
+function backupBanner() {
+  if (!D.logs.length) return '';
+  const days = D.last_backup ? daysBetween(D.last_backup.slice(0, 10), todayStr()) : null;
+  if (days != null && days < 7) return '';
+  const msg = days == null ? 'まだバックアップを書き出していません' : `最後のバックアップから${days}日たちました`;
+  return `<div class="banner"><span>${msg}</span><button class="btn small" data-act="backup-export">書き出す</button></div>`;
+}
+
+function gapCard() {
+  const g = D.settings.goal;
+  const G = calcGap();
+  const dl = isYmd(g.deadline) ? daysBetween(todayStr(), g.deadline) : null;
+  const pill = dl == null ? '<span class="pill muted">期限は未設定</span>'
+    : dl >= 0 ? `<span class="pill">あと<b>${dl}</b>日</span>`
+    : `<span class="pill warn">期限を${-dl}日過ぎています</span>`;
+  const head = `<div class="gap-top"><span class="eyebrow">GAP</span><span class="gap-meta">${esc(g.grade)}${isYmd(g.deadline) ? `・${fmtYMD(g.deadline)}まで` : ''}</span>${pill}</div>`;
+
+  if (!G.hasTarget || !G.latest) {
+    const need = [];
+    if (!G.hasTarget) need.push('目標のCSEスコア');
+    if (!G.latest) need.push('英検の成績');
+    return `<section class="card gap-card">${head}
+      <p class="lead">${need.join('と')}を入れると、目標との差（GAP）がここに出ます。</p>
+      <button class="btn primary" data-act="tab" data-tab="settings">設定で入力する</button></section>`;
+  }
+
+  let hero;
+  if (G.gap == null) {
+    hero = `<div class="gap-hero"><span class="gap-num">—</span></div>
+      <p class="gap-sub">合計の差は、目標と最新の成績の R・L・W がそろうと出ます。</p>`;
+  } else {
+    hero = G.gap > 0
+      ? `<div class="gap-hero"><span class="gap-pre">目標まで</span><span class="gap-num">${fmtN(G.gap)}</span><span class="gap-unit">CSE</span></div>`
+      : `<div class="gap-hero done">${ICON.check}<span class="gap-num">目標達成</span></div>`;
+    hero += `<p class="gap-sub">目標 ${fmtN(G.tgt)} − 最新 ${fmtN(G.cur)}（${fmtYMD(G.latest.date)} の${esc(G.latest.grade)}・${G.scope}）</p>`;
+  }
+
+  const rows = G.rows.map(r => {
+    const pct = r.target && r.cur != null ? Math.min(100, (r.cur / r.target) * 100) : 0;
+    let gapTxt;
+    if (r.cur == null) gapTxt = `<span>${r.k === 'S' ? '二次の記録なし' : '記録なし'}</span>`;
+    else if (r.target == null) gapTxt = '<span>目標未設定</span>';
+    else if (r.target - r.cur > 0) gapTxt = `あと<b>${fmtN(r.target - r.cur)}</b>`;
+    else gapTxt = `<span class="ok">${ICON.check}達成</span>`;
+    const older = r.older ? `<span class="older">${fmtYMD(r.from.date)}の値</span>` : '';
+    return `<div class="skrow">
+      <div class="skrow-name"><i class="dot" style="--c:var(--sk-${r.k})"></i><b>${r.k}</b><span>${SKILLS[r.k]}</span>${older}</div>
+      <div class="skrow-nums">${fmtN(r.cur)}<span> / ${fmtN(r.target)}</span></div>
+      <div class="skrow-gap">${gapTxt}</div>
+      <div class="meter" style="--fill:var(--sk-${r.k})"><b style="width:${pct}%"></b></div>
+    </div>`;
+  }).join('');
+
+  return `<section class="card gap-card">${head}${hero}<div class="skrows">${rows}</div></section>`;
+}
+
+function dayBar(date, isToday) {
+  return `<div class="daybar">
+    <button class="icon-btn" data-act="day-prev" aria-label="前の日">${ICON.left}</button>
+    <div class="daybar-mid">
+      <div class="daybar-date">${fmtJPDay(date)}</div>
+      ${isToday ? '<div class="daybar-sub">今日</div>' : '<button class="link-btn" data-act="day-today">今日に戻る</button>'}
+    </div>
+    <button class="icon-btn" data-act="day-next" aria-label="次の日" ${isToday ? 'disabled' : ''}>${ICON.right}</button>
+  </div>`;
+}
+
+function slotMeter(label, done, cap, color) {
+  const pct = cap > 0 ? Math.min(100, (done / cap) * 100) : (done > 0 ? 100 : 0);
+  const over = done - cap;
+  return `<div class="slot">
+    <div class="slot-top"><span>${label}</span>
+      <span class="slot-num"><b>${done}</b> / ${cap}分${over > 0 ? `<span class="plus">+${over}</span>` : ''}${cap > 0 && done >= cap ? ICON.check : ''}</span></div>
+    <div class="meter" style="--fill:${color}"><b style="width:${pct}%"></b></div>
+  </div>`;
+}
+
+function planCard(date, isToday) {
+  const logs = logsOn(date);
+  const title = isToday ? '今日の計画' : `${fmtMD(date)}の計画`;
+  return `<section class="card">
+    <div class="card-head"><h2>${title}</h2></div>
+    <div class="empty-plan"><p>今週の計画はまだありません。<br>面談で計画を作りましょう。</p>
+      <button class="btn small" data-act="tab" data-tab="coach">面談へ</button></div>
+    <div class="slots">
+      ${slotMeter('ながら枠', sumMin(logs, 'nagara'), D.settings.time.nagara_min_per_day, 'var(--slot-n)')}
+      ${slotMeter(`集中枠（${dowJP(date)}曜）`, sumMin(logs, 'focus'), focusCap(date), 'var(--slot-f)')}
+    </div>
+  </section>`;
+}
+
+function recordCard(date, isToday) {
+  const ms = visibleMenus();
+  const title = isToday ? '学習を記録' : `${fmtMD(date)}の学習を記録`;
+  const body = ms.length
+    ? `<div class="menu-grid">${ms.map(m => `<button class="menu-btn" data-act="rec" data-id="${esc(m.id)}">
+        <span class="mb-name">${esc(m.name)}</span>
+        <span class="mb-meta">${skillTags(m.skills)}<span>${m.usual_min}分</span>${m.nagara ? '<span class="tag-n">ながら</span>' : ''}</span>
+      </button>`).join('')}</div>`
+    : '<p class="empty-s">学習メニューがありません。</p><button class="btn" data-act="tab" data-tab="settings">設定でメニューを追加</button>';
+  return `<section class="card">
+    <div class="card-head"><h2>${title}</h2></div>
+    <p class="note top">タップすると「いつもの時間」で記録されます。違うときは、下の記録をタップして直せます。</p>
+    ${body}
+  </section>`;
+}
+
+function logsCard(date, isToday) {
+  const logs = logsOn(date);
+  const title = isToday ? '今日の記録' : `${fmtMD(date)}の記録`;
+  const list = logs.length
+    ? `<ul class="loglist">${logs.map(l => {
+        const m = menuById(l.menu_id);
+        return `<li><button class="logrow" data-act="log-edit" data-id="${esc(l.id)}">
+          <span class="lr-main">
+            <span class="lr-name">${esc(m ? m.name : '（削除したメニュー）')}</span>
+            <span class="lr-sub"><span class="slot-tag ${l.slot}">${l.slot === 'nagara' ? 'ながら' : '集中'}</span>${l.feel ? `<span class="feel">${l.feel}</span>` : ''}${l.memo ? `<span class="memo">${esc(l.memo)}</span>` : ''}</span>
+          </span>
+          <span class="lr-min">${l.min}<small>分</small></span>${ICON.right}
+        </button></li>`;
+      }).join('')}</ul>`
+    : '<p class="empty-s">まだ記録がありません。</p>';
+  return `<section class="card">
+    <div class="card-head"><h2>${title}</h2>${logs.length ? `<span class="head-num">合計<b>${sumMin(logs)}</b>分</span>` : ''}</div>
+    ${list}
+  </section>`;
+}
+
+function weekCard(date) {
+  const ws = weekStart(date);
+  const today = todayStr();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map(d => {
+    const ls = logsOn(d);
+    return { d, n: sumMin(ls, 'nagara'), f: sumMin(ls, 'focus'), cap: D.settings.time.nagara_min_per_day + focusCap(d) };
+  });
+  const total = days.reduce((s, x) => s + x.n + x.f, 0);
+  const cap = days.reduce((s, x) => s + x.cap, 0);
+  const rate = cap > 0 ? Math.round((total / cap) * 100) : 0;
+  const max = Math.max(1, ...days.map(x => Math.max(x.cap, x.n + x.f)));
+  const h = v => `${(v / max) * 100}%`;
+  const bars = days.map(x => `<button class="wb${x.d === date ? ' sel' : ''}" data-act="day-go" data-date="${x.d}" ${x.d > today ? 'disabled' : ''}
+      aria-label="${fmtJPDay(x.d)}：ながら${x.n}分・集中${x.f}分（使える時間${x.cap}分）">
+      <span class="wb-bar"><span class="cap" style="height:${h(x.cap)}"></span>${x.n ? `<span class="seg-n" style="height:${h(x.n)}"></span>` : ''}${x.f ? `<span class="seg-f" style="height:${h(x.f)}"></span>` : ''}</span>
+      <span class="wb-day">${dowJP(x.d)}</span><span class="wb-min">${x.n + x.f || ''}</span>
+    </button>`).join('');
+  return `<section class="card">
+    <div class="card-head"><h2>${ws === weekStart(today) ? '今週の様子' : 'この週の様子'}</h2><span class="head-num">${fmtMD(ws)}〜${fmtMD(addDays(ws, 6))}</span></div>
+    <div class="week-sum"><div><span class="big">${fmtN(total)}</span>分</div>
+      <div class="week-rate">使える時間 ${fmtN(cap)}分のうち <b>${rate}%</b></div></div>
+    <div class="wbars">${bars}</div>
+    <div class="legend"><span><i style="--c:var(--slot-n)"></i>ながら枠</span><span><i style="--c:var(--slot-f)"></i>集中枠</span><span><i style="--c:var(--ghost)"></i>使える時間</span></div>
+    <p class="note">計画がまだないので、設定した「使える時間」に対する割合を出しています。面談で計画を作ると、計画に対する達成率と、AIコーチの方針・アドバイスがここに出ます。</p>
+  </section>`;
+}
+
+/* ========== 記録の操作 ========== */
+function addLog(menuId) {
+  const m = menuById(menuId);
+  if (!m) return;
+  const log = { id: uid(), date: ui.date, menu_id: m.id, slot: m.nagara ? 'nagara' : 'focus', min: m.usual_min, feel: '', memo: '' };
+  D.logs.push(log);
+  save();
+  renderToday();
+  const btn = $(`.menu-btn[data-id="${CSS.escape(m.id)}"]`);
+  if (btn) btn.classList.add('just');
+  toast(`${m.name} ${log.min}分を記録しました`, {
+    label: '取り消す',
+    fn: () => { D.logs = D.logs.filter(l => l.id !== log.id); save(); render(); toast('取り消しました'); },
+  });
+}
+
+function stepperHTML(v) {
+  return `<div class="stepper">
+      <button type="button" class="btn" data-step="-5" aria-label="5分へらす">−5</button>
+      <div class="stepper-val"><input type="number" inputmode="numeric" name="min" value="${v}" min="0" max="1440" aria-label="分"><span>分</span></div>
+      <button type="button" class="btn" data-step="5" aria-label="5分ふやす">＋5</button>
+    </div>
+    <div class="chips">${QUICK_MIN.map(x => `<button type="button" class="chip" data-quick="${x}">${x}</button>`).join('')}</div>`;
+}
+function wireStepper(sh) {
+  const inp = $('input[name=min]', sh);
+  const paint = () => $$('.chip', sh).forEach(c => c.classList.toggle('on', Number(c.dataset.quick) === toNum(inp.value)));
+  sh.addEventListener('click', e => {
+    const s = e.target.closest('[data-step]');
+    const q = e.target.closest('[data-quick]');
+    if (s) inp.value = clampMin((toNum(inp.value) ?? 0) + Number(s.dataset.step));
+    else if (q) inp.value = q.dataset.quick;
+    else return;
+    paint();
+  });
+  inp.addEventListener('input', paint);
+  paint();
+  return () => clampMin(toNum(inp.value) ?? 0);
+}
+function wireSeg(seg, value, onChange, allowEmpty) {
+  const paint = v => $$('button', seg).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  let cur = value;
+  paint(cur);
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    cur = allowEmpty && cur === b.dataset.v ? '' : b.dataset.v;
+    paint(cur);
+    onChange(cur);
+  });
+}
+
+function openLogSheet(id) {
+  const log = D.logs.find(l => l.id === id);
+  if (!log) return;
+  const m = menuById(log.menu_id);
+  const canNagara = (m && m.nagara) || log.slot === 'nagara';
+  const st = { slot: log.slot, feel: log.feel };
+  let getMin;
+  openSheet({
+    title: m ? m.name : '（削除したメニュー）',
+    body: `
+      <div class="field"><span class="label">時間</span>${stepperHTML(log.min)}</div>
+      <div class="field"><span class="label">枠</span>
+        <div class="seg" data-seg="slot"><button type="button" data-v="nagara" ${canNagara ? '' : 'disabled'}>ながら枠</button><button type="button" data-v="focus">集中枠</button></div>
+        ${canNagara ? '' : '<p class="note">ながら枠には「ながら可」のメニューだけ入れられます。</p>'}
+      </div>
+      <div class="field"><span class="label">手ごたえ（任意・もう一度タップで外す）</span>
+        <div class="seg" data-seg="feel">${FEELS.map(f => `<button type="button" data-v="${f}">${f}</button>`).join('')}</div></div>
+      <div class="field"><label for="l-memo">メモ（任意）</label><input type="text" id="l-memo" name="memo" value="${esc(log.memo)}" placeholder="例：Fresh Air 1本" enterkeyhint="done"></div>
+      <div class="field"><label for="l-date">日付</label><input type="date" id="l-date" name="date" value="${log.date}" max="${todayStr()}"></div>`,
+    buttons: [
+      { label: '削除', cls: 'danger', onClick: () => {
+        if (!confirm('この記録を削除しますか？')) return;
+        D.logs = D.logs.filter(l => l.id !== id);
+        save(); closeSheet(); render(); toast('削除しました');
+      } },
+      { label: '保存', cls: 'primary', onClick: sh => {
+        const date = $('input[name=date]', sh).value;
+        if (!isYmd(date)) return sheetErr(sh, '日付を入れてください');
+        if (date > todayStr()) return sheetErr(sh, '未来の日付には記録できません');
+        Object.assign(log, { min: getMin(), slot: st.slot, feel: st.feel, memo: $('input[name=memo]', sh).value.trim(), date });
+        save(); closeSheet(); render(); toast('保存しました');
+      } },
+    ],
+    onMount: sh => {
+      getMin = wireStepper(sh);
+      wireSeg($('[data-seg=slot]', sh), st.slot, v => { st.slot = v; }, false);
+      wireSeg($('[data-seg=feel]', sh), st.feel, v => { st.feel = v; }, true);
+    },
+  });
+}
+
+/* ========== 画面：推移・面談（あとのステップで作る） ========== */
+function renderTrend() {
+  view.innerHTML = `<h1 class="page-title">推移</h1>
+    <section class="card placeholder">
+      <p>小テストの推移、週ごとの学習時間、英検CSEスコアの推移のグラフは、制作ステップ3で作ります。</p>
+    </section>`;
+}
+function renderCoach() {
+  view.innerHTML = `<h1 class="page-title">面談</h1>
+    <section class="card placeholder">
+      <p>小テストの記録、報告文のコピー、AIの返答（来週の計画）の取り込みは、制作ステップ2で作ります。</p>
+      <p class="muted">英検の成績表の読み取りと、バックアップの書き出しは「設定」から使えます。</p>
+      <button class="btn" data-act="tab" data-tab="settings">設定へ</button>
+    </section>`;
+}
+
+/* ========== 画面：設定 ========== */
+function renderSettings() {
+  const s = D.settings, g = s.goal, t = g.target_cse, sg = s.sub_goal, tm = s.time;
+  const grades = GRADES.includes(g.grade) ? GRADES : [g.grade, ...GRADES];
+  const numIn = (path, val, type, extra = '') =>
+    `<input type="number" inputmode="numeric" data-path="${path}" data-type="${type}" value="${val ?? ''}" ${extra}>`;
+
+  view.innerHTML = `<h1 class="page-title">設定</h1>
+
+  <section class="card">
+    <h2>目標</h2>
+    <div class="field"><label for="f-grade">級</label>
+      <select id="f-grade" data-path="settings.goal.grade">${grades.map(o => `<option ${o === g.grade ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+    <div class="field"><span class="label">目標のCSEスコア</span>
+      <div class="grid4">${CSE_KEYS.map(k => `<label class="mini"><span><i class="dot" style="--c:var(--sk-${k})"></i>${k}</span>${numIn(`settings.goal.target_cse.${k}`, t[k], 'pos', `aria-label="目標 ${SKILLS[k]}"`)}</label>`).join('')}</div>
+      <div class="sum-line">合計<b id="goal-total">${fmtN(t.total)}</b></div></div>
+    <div class="field"><label for="f-deadline">期限</label>
+      <input type="date" id="f-deadline" data-path="settings.goal.deadline" value="${g.deadline}"></div>
+  </section>
+
+  <section class="card">
+    <h2>サブの目標</h2>
+    <p class="note top">英検スコア以外の、自分用の指標です。</p>
+    <div class="field"><label for="f-sgname">名前</label>
+      <input type="text" id="f-sgname" data-path="settings.sub_goal.name" value="${esc(sg.name)}" placeholder="例：洋画を字幕なしで理解"></div>
+    <div class="field"><div class="grid3">
+      <label class="mini"><span>単位</span><input type="text" data-path="settings.sub_goal.unit" value="${esc(sg.unit)}" placeholder="%"></label>
+      <label class="mini"><span>目標</span>${numIn('settings.sub_goal.target', sg.target, 'num')}</label>
+      <label class="mini"><span>今の値</span>${numIn('settings.sub_goal.current', sg.current, 'num')}</label>
+    </div>
+    <p class="note">「今の値」は最初の目安です。小テストで記録するようになったら、その最新の値を使います。</p></div>
+  </section>
+
+  <section class="card">
+    <h2>英検の成績</h2>
+    <div id="eiken-list">${eikenListHTML()}</div>
+    <button class="btn block" data-act="eiken-add">＋ 手入力で追加</button>
+    <div class="btn-row">
+      <button class="btn" data-act="eiken-prompt">読み取りプロンプトをコピー</button>
+      <button class="btn" data-act="paste-open">AIの返答を貼る</button>
+    </div>
+    <p class="note">成績表の写真と読み取りプロンプトを Claude / Gemini のアプリに送り、返ってきた返答を「AIの返答を貼る」に貼ると取り込めます。</p>
+  </section>
+
+  <section class="card">
+    <h2>1日に使える時間</h2>
+    <div class="field"><label for="f-nagara">ながら枠（毎日）</label>
+      <div class="input-unit">${numIn('settings.time.nagara_min_per_day', tm.nagara_min_per_day, 'min', 'id="f-nagara"')}<span>分</span></div>
+      <p class="note">ランニングや家事をしながらの聞き流し。「ながら可」のメニューだけが入ります。</p></div>
+    <div class="field"><span class="label">集中枠（曜日ごと・分）</span>
+      <div class="grid4">${WEEK.map(w => `<label class="mini"><span>${w}</span>${numIn(`settings.time.focus_min.${w}`, tm.focus_min[w], 'min', `aria-label="${w}曜の集中枠"`)}</label>`).join('')}</div>
+      <div class="sum-line" id="time-sum">${timeSumHTML()}</div></div>
+    <div class="field"><label for="f-testday">小テストの曜日</label>
+      <select id="f-testday" data-path="settings.test_day">${WEEK.map(w => `<option value="${w}" ${w === s.test_day ? 'selected' : ''}>${w}曜</option>`).join('')}</select></div>
+  </section>
+
+  <section class="card">
+    <h2>学習メニュー</h2>
+    <p class="note top">「いつもの時間」は、今日の画面でタップしたときに入る時間です。↑↓で並べ替えできます。</p>
+    <ul class="mlist" id="menu-list">${menuListHTML()}</ul>
+    <button class="btn block" data-act="menu-add">＋ メニューを追加</button>
+  </section>
+
+  <section class="card">
+    <h2>バックアップ</h2>
+    <p class="note top">${D.last_backup ? `最後の書き出し：${fmtYMD(D.last_backup.slice(0, 10))} ${esc(D.last_backup.slice(11, 16))}` : 'まだ書き出していません。'}</p>
+    <button class="btn primary block" data-act="backup-export">全データを書き出す</button>
+    <div style="height:8px"></div>
+    <label class="btn block" for="import-file">ファイルから読み込む</label>
+    <p class="note">Safariは、しばらく開かないサイトのデータを消すことがあります。面談の最後に書き出して、「ファイル」アプリ（iCloud Driveなど）に保存しておきましょう。読み込むと、今のデータは置き換わります。</p>
+  </section>
+
+  <p class="foot">MIND THE GAP（制作ステップ1）<br>データはこの端末のブラウザの中だけに保存され、外には送られません。</p>`;
+}
+
+function timeSumHTML() {
+  const tm = D.settings.time;
+  const n = tm.nagara_min_per_day * 7;
+  const f = WEEK.reduce((s, w) => s + (tm.focus_min[w] || 0), 0);
+  return `1週間：ながら<b>${fmtN(n)}</b>分・集中<b>${fmtN(f)}</b>分（合計 ${fmtN(n + f)}分）`;
+}
+
+function eikenListHTML() {
+  const items = D.eiken_history.map((e, i) => ({ e, i })).sort((a, b) => (b.e.date || '').localeCompare(a.e.date || ''));
+  if (!items.length) return '<p class="empty-s">まだ登録されていません。過去3回分くらいを入れておくと、GAPと伸びがわかります。</p>';
+  return `<ul class="elist">${items.map(({ e, i }) => `<li><button class="erow" data-act="eiken-edit" data-idx="${i}">
+      <span class="erow-top"><b>${fmtYMD(e.date)}</b><span>${esc(e.grade)}</span>${e.result ? `<span class="result${e.result === '合格' ? ' pass' : ''}">${esc(e.result)}</span>` : ''}</span>
+      <span class="erow-cse">${CSE_KEYS.map(k => `<span><i class="dot" style="--c:var(--sk-${k})"></i>${k} ${fmtN(e.cse[k])}</span>`).join('')}<span class="tot">計 ${fmtN(e.cse.total)}</span></span>
+    </button></li>`).join('')}</ul>`;
+}
+
+function menuListHTML() {
+  const ms = visibleMenus();
+  if (!ms.length) return '<li><p class="empty-s">メニューがありません。</p></li>';
+  return ms.map((m, i) => `<li>
+    <button class="mmain" data-act="menu-edit" data-id="${esc(m.id)}">
+      <span class="nm">${esc(m.name)}</span>
+      <span class="mt">${skillTags(m.skills)}<span>${m.usual_min}分</span>${m.nagara ? '<span class="tag-n">ながら可</span>' : ''}</span>
+    </button>
+    <div class="reorder">
+      <button data-act="menu-up" data-id="${esc(m.id)}" aria-label="${esc(m.name)}を上へ" ${i === 0 ? 'disabled' : ''}>${ICON.up}</button>
+      <button data-act="menu-down" data-id="${esc(m.id)}" aria-label="${esc(m.name)}を下へ" ${i === ms.length - 1 ? 'disabled' : ''}>${ICON.down}</button>
+    </div>
+  </li>`).join('');
+}
+
+// 設定の入力欄：入力するたびに保存する
+function setPath(obj, path, val) {
+  const ks = path.split('.');
+  let o = obj;
+  for (const k of ks.slice(0, -1)) o = o[k];
+  o[ks[ks.length - 1]] = val;
+}
+function onField(e) {
+  const el = e.target;
+  const path = el.dataset && el.dataset.path;
+  if (!path || !path.startsWith('settings.')) return;
+  const type = el.dataset.type;
+  let v = el.value;
+  if (type === 'pos') v = posOrNull(v);
+  else if (type === 'num') v = toNum(v);
+  else if (type === 'min') { v = clampMin(toNum(v) ?? 0); if (e.type === 'change') el.value = v; }
+  else if (path === 'settings.goal.deadline') v = isYmd(v) ? v : '';
+  setPath(D, path, v);
+  if (path.startsWith('settings.goal.target_cse')) {
+    D.settings.goal.target_cse.total = sumCse(D.settings.goal.target_cse);
+    $('#goal-total').textContent = fmtN(D.settings.goal.target_cse.total);
+  }
+  if (path.startsWith('settings.time')) $('#time-sum').innerHTML = timeSumHTML();
+  save();
+}
+
+/* ---- 英検の成績 ---- */
+function readCse(sh) {
+  const c = {};
+  for (const k of CSE_KEYS) c[k] = posOrNull($(`input[name=${k}]`, sh).value);
+  return c;
+}
+function mergeEiken(old, neu) {
+  const cse = {};
+  for (const k of CSE_KEYS) cse[k] = neu.cse[k] ?? old.cse[k];
+  cse.total = sumCse(cse);
+  return { date: neu.date || old.date, grade: neu.grade || old.grade, cse, result: neu.result || old.result };
+}
+
+// idx：編集する記録の番号（新規は null）／preset：AIの読み取り結果など、最初に入れておく値／note：上に出す説明
+function openEikenSheet(idx, preset, note) {
+  const isNew = idx == null;
+  const fromAI = !!preset;
+  const src = preset || (isNew ? null : D.eiken_history[idx]);
+  const e = src ? normEiken(src) : { date: '', grade: D.settings.goal.grade, cse: { R: null, L: null, W: null, S: null, total: null }, result: '' };
+  const grades = !e.grade || GRADES.includes(e.grade) ? GRADES : [e.grade, ...GRADES];
+  const results = !e.result || RESULTS.includes(e.result) ? RESULTS : [e.result, ...RESULTS];
+  openSheet({
+    title: fromAI ? '読み取った成績を確かめる' : isNew ? '英検の成績を追加' : '英検の成績を編集',
+    body: `${note ? `<p class="notice">${note}</p>` : ''}
+      <div class="field"><label for="e-date">受験日（一次試験）</label><input type="date" id="e-date" name="date" value="${e.date}" max="${todayStr()}"></div>
+      <div class="field"><label for="e-grade">級</label>
+        <select id="e-grade" name="grade">${grades.map(o => `<option ${o === e.grade ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+      <div class="field"><span class="label">CSEスコア</span>
+        <div class="grid4">${CSE_KEYS.map(k => `<label class="mini"><span><i class="dot" style="--c:var(--sk-${k})"></i>${k}</span><input type="number" inputmode="numeric" name="${k}" value="${e.cse[k] ?? ''}" aria-label="${SKILLS[k]}"></label>`).join('')}</div>
+        <div class="sum-line">合計<b data-total>${fmtN(e.cse.total)}</b></div>
+        <p class="note">S（スピーキング）は二次試験を受けた回だけ。なければ空欄のまま。</p></div>
+      <div class="field"><label for="e-result">結果</label>
+        <select id="e-result" name="result"><option value="">（選ばない）</option>${results.map(o => `<option ${o === e.result ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`,
+    buttons: [
+      isNew || fromAI
+        ? { label: 'キャンセル', onClick: closeSheet }
+        : { label: '削除', cls: 'danger', onClick: () => {
+            if (!confirm('この成績を削除しますか？')) return;
+            D.eiken_history.splice(idx, 1);
+            save(); closeSheet(); render(); toast('削除しました');
+          } },
+      { label: '保存', cls: 'primary', onClick: sh => {
+        const v = {
+          date: $('input[name=date]', sh).value,
+          grade: $('select[name=grade]', sh).value,
+          cse: readCse(sh),
+          result: $('select[name=result]', sh).value,
+        };
+        if (!isYmd(v.date)) return sheetErr(sh, '受験日を入れてください');
+        if (sumCse(v.cse) == null) return sheetErr(sh, 'CSEスコアを1つ以上入れてください');
+        v.cse.total = sumCse(v.cse);
+        let target = idx;
+        if (isNew) {
+          const dup = D.eiken_history.findIndex(x => x.date === v.date && x.grade === v.grade);
+          if (dup >= 0) {
+            if (!confirm('同じ受験日・級の成績がすでにあります。上書きしますか？')) return;
+            target = dup;
+          }
+        }
+        if (target == null) D.eiken_history.push(v); else D.eiken_history[target] = v;
+        save(); closeSheet(); render(); toast('保存しました');
+      } },
+    ],
+    onMount: sh => {
+      sh.addEventListener('input', () => { $('[data-total]', sh).textContent = fmtN(sumCse(readCse(sh))); });
+    },
+  });
+}
+
+/* ---- AIの返答を貼る（貼り付け欄は1つ。type を見て中身を判別する） ---- */
+function matchBrace(text, start) {
+  let depth = 0, inStr = false, escp = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (escp) escp = false;
+      else if (ch === '\\') escp = true;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (depth === 0) return i; }
+  }
+  return -1;
+}
+function tryParse(s) {
+  try { return JSON.parse(s); } catch (e) {}
+  try {
+    // よくある崩れ（全角の引用符・最後の余分なカンマ）を直してもう一度
+    return JSON.parse(s.replace(/[“”＂]/g, '"').replace(/,\s*([}\]])/g, '$1'));
+  } catch (e) { return null; }
+}
+function extractJSON(text) {
+  const cands = [];
+  const fence = /```[a-zA-Z]*[^\S\n]*\n?([\s\S]*?)```/g;
+  let m;
+  while ((m = fence.exec(text))) cands.push(m[1]);
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '{') continue;
+    const end = matchBrace(text, i);
+    if (end < 0) break;
+    cands.push(text.slice(i, end + 1));
+    i = end;
+  }
+  cands.push(text);
+  const objs = cands.map(c => tryParse(c.trim())).filter(isObj);
+  return objs.find(o => typeof o.type === 'string') || objs[0] || null;
+}
+
+function openPasteSheet() {
+  const canRead = !!(navigator.clipboard && navigator.clipboard.readText);
+  openSheet({
+    title: 'AIの返答を貼る',
+    body: `<p class="note top">AIの返答をそのまま貼ってください。前後の文章やコードブロックの記号（${FENCE}）が混ざっていても読み込めます。</p>
+      <textarea name="paste" placeholder="ここに貼り付け" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="AIの返答"></textarea>
+      ${canRead ? '<div style="height:8px"></div><button type="button" class="btn block" data-clip>クリップボードから貼る</button>' : ''}`,
+    buttons: [
+      { label: 'キャンセル', onClick: closeSheet },
+      { label: '読み込む', cls: 'primary', onClick: handlePaste },
+    ],
+    onMount: sh => {
+      const b = $('[data-clip]', sh);
+      if (b) b.addEventListener('click', async () => {
+        try { $('textarea', sh).value = await navigator.clipboard.readText(); sheetErr(sh, ''); }
+        catch (e) { sheetErr(sh, 'クリップボードを読めませんでした。欄を長押しして「ペースト」してください'); }
+      });
+    },
+  });
+}
+function handlePaste(sh) {
+  const text = $('textarea', sh).value.trim();
+  if (!text) return sheetErr(sh, '貼り付け欄が空です');
+  const obj = extractJSON(text);
+  if (!obj) return sheetErr(sh, 'JSONが見つかりませんでした。AIの返答をまるごとコピーして貼ってください');
+  if (obj.type === 'eiken_result') {
+    const e = normEiken(obj);
+    const dup = D.eiken_history.findIndex(x => x.date && x.date === e.date && x.grade === e.grade);
+    let note = 'AIが読み取った内容です。成績表と見比べて、合っていれば保存してください。';
+    let preset = e;
+    if (dup >= 0) {
+      preset = mergeEiken(D.eiken_history[dup], e);
+      note += '<br>同じ受験日・級の成績があるので、上書きします（AIの返答で空だった値は、今の記録のままです）。';
+    }
+    closeSheet(true);
+    openEikenSheet(dup >= 0 ? dup : null, preset, note);
+    return;
+  }
+  const later = { weekly_plan: '来週の計画（weekly_plan）', test_score: '小テストの採点（test_score）' };
+  if (later[obj.type]) return sheetErr(sh, `これは${later[obj.type]}の返答です。面談画面（制作ステップ2）で読み込めるようになります。`);
+  return sheetErr(sh, '返答の種類（"type"）がわかりませんでした。アプリのプロンプトで頼んだ返答を貼ってください');
+}
+
+/* ---- 学習メニュー ---- */
+function openMenuSheet(id) {
+  const m0 = id ? menuById(id) : null;
+  const isNew = !m0;
+  const skills = new Set(m0 ? m0.skills : []);
+  let getMin;
+  openSheet({
+    title: isNew ? 'メニューを追加' : 'メニューを編集',
+    body: `
+      <div class="field"><label for="m-name">名前</label><input type="text" id="m-name" name="name" value="${esc(m0 ? m0.name : '')}" placeholder="例：英語のニュース" maxlength="30" enterkeyhint="done"></div>
+      <div class="field"><span class="label">主に伸びる技能（いくつでも）</span>
+        <div class="toggles">${Object.keys(SKILLS).map(k => `<button type="button" class="tgl" data-sk="${k}" aria-pressed="${skills.has(k)}"><i class="dot" style="--c:var(--sk-${k})"></i>${k === 'V' ? '語彙' : `${k} ${SKILLS[k]}`}</button>`).join('')}</div></div>
+      <div class="field switch-row"><span><b>ながら可</b><small>ランニングや家事をしながらできる学習。ながら枠に入れられます。</small></span>
+        <label class="switch"><input type="checkbox" name="nagara" ${m0 && m0.nagara ? 'checked' : ''} aria-label="ながら可"><span></span></label></div>
+      <div class="field"><span class="label">いつもの時間</span>${stepperHTML(m0 ? m0.usual_min : 15)}</div>`,
+    buttons: [
+      isNew
+        ? { label: 'キャンセル', onClick: closeSheet }
+        : { label: '削除', cls: 'danger', onClick: () => deleteMenu(m0) },
+      { label: isNew ? '追加' : '保存', cls: 'primary', onClick: sh => {
+        const name = $('input[name=name]', sh).value.trim();
+        if (!name) return sheetErr(sh, '名前を入れてください');
+        const v = { name, skills: Object.keys(SKILLS).filter(k => skills.has(k)), nagara: $('input[name=nagara]', sh).checked, usual_min: getMin() };
+        if (isNew) D.menus.push({ id: 'm_' + uid(), ...v });
+        else Object.assign(m0, v);
+        save(); closeSheet(); render(); toast(isNew ? '追加しました' : '保存しました');
+      } },
+    ],
+    onMount: sh => {
+      getMin = wireStepper(sh);
+      $('.toggles', sh).addEventListener('click', e => {
+        const b = e.target.closest('[data-sk]');
+        if (!b) return;
+        const k = b.dataset.sk;
+        if (skills.has(k)) skills.delete(k); else skills.add(k);
+        b.setAttribute('aria-pressed', skills.has(k));
+      });
+    },
+  });
+}
+function deleteMenu(m) {
+  const n = D.logs.filter(l => l.menu_id === m.id).length;
+  const msg = n
+    ? `「${m.name}」を削除しますか？\n\nこのメニューの記録（${n}件）は消えずに残ります。`
+    : `「${m.name}」を削除しますか？`;
+  if (!confirm(msg)) return;
+  // 記録があるメニューは、過去の記録の表示とグラフのために deleted: true にして残す
+  if (n) m.deleted = true;
+  else D.menus = D.menus.filter(x => x !== m);
+  save(); closeSheet(); render(); toast('削除しました');
+}
+function moveMenu(id, dir) {
+  const vis = visibleMenus();
+  const i = vis.findIndex(m => m.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= vis.length) return;
+  const a = D.menus.indexOf(vis[i]);
+  const b = D.menus.indexOf(vis[j]);
+  [D.menus[a], D.menus[b]] = [D.menus[b], D.menus[a]];
+  save();
+  $('#menu-list').innerHTML = menuListHTML();
+  // 続けて同じ方向に動かせるように、動かしたメニューのボタンにフォーカスを戻す
+  const btn = $(`#menu-list [data-act="${dir < 0 ? 'menu-up' : 'menu-down'}"][data-id="${CSS.escape(id)}"]`);
+  if (btn && !btn.disabled) btn.focus({ preventScroll: true });
+}
+
+/* ---- バックアップ ---- */
+async function exportBackup() {
+  const prev = D.last_backup;
+  D.last_backup = nowStamp();
+  const json = JSON.stringify(D, null, 2);
+  const name = `mindthegap_backup_${todayStr()}.json`;
+  const done = () => { save(); render(); toast('バックアップを書き出しました'); };
+  const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  let file = null;
+  try { file = new File([json], name, { type: 'application/json' }); } catch (e) {}
+  // iPhone：共有シートから「"ファイル"に保存」できるようにする
+  if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); done(); return; }
+    catch (e) { if (e && e.name === 'AbortError') { D.last_backup = prev; return; } }
+  }
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  done();
+}
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let raw;
+    try { raw = JSON.parse(reader.result); } catch (e) { toast('JSONのファイルとして読めませんでした'); return; }
+    if (!isObj(raw) || !('settings' in raw || 'logs' in raw || 'menus' in raw)) { toast('MIND THE GAP のバックアップではないようです'); return; }
+    const nd = normalize(raw);
+    const msg = `「${file.name}」の内容で、今のデータを置き換えます。\n\n記録 ${nd.logs.length}件・英検の成績 ${nd.eiken_history.length}件・メニュー ${nd.menus.filter(m => !m.deleted).length}件\n\nよろしいですか？`;
+    if (!confirm(msg)) return;
+    D = nd;
+    if (save()) { render(); toast('読み込みました'); }
+  };
+  reader.onerror = () => toast('ファイルを読めませんでした');
+  reader.readAsText(file);
+}
+
+/* ---- コピー ---- */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+async function copyPrompt(text, okMsg) {
+  if (await copyText(text)) { toast(okMsg); return; }
+  // コピーできなかったときは、手で選んでコピーできるように表示する
+  openSheet({
+    title: 'プロンプト',
+    body: `<p class="note top">自動でコピーできませんでした。下の文を長押しして、すべて選択 → コピーしてください。</p>
+      <textarea class="copybox" readonly>${esc(text)}</textarea>`,
+    buttons: [{ label: '閉じる', onClick: closeSheet }],
+  });
+}
+
+/* ========== シート・トースト ========== */
+let curSheet = null;
+function openSheet({ title, body, buttons = [], onMount }) {
+  closeSheet(true);
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.innerHTML = `<div class="sheet-bg" data-close></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="sheet-head"><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-close aria-label="閉じる">${ICON.close}</button></div>
+      <div class="sheet-body">${body}</div>
+      <div class="sheet-err" role="alert"></div>
+      ${buttons.length ? `<div class="sheet-foot">${buttons.map((b, i) => `<button type="button" class="btn ${b.cls || ''}" data-bi="${i}">${esc(b.label)}</button>`).join('')}</div>` : ''}
+    </div>`;
+  const sh = $('.sheet', wrap);
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    const b = e.target.closest('[data-bi]');
+    if (b) buttons[Number(b.dataset.bi)].onClick(sh);
+  });
+  document.body.appendChild(wrap);
+  document.body.classList.add('noscroll');
+  curSheet = wrap;
+  if (onMount) onMount(sh);
+  requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('open')));
+}
+function closeSheet(immediate) {
+  const w = curSheet;
+  if (!w) return;
+  curSheet = null;
+  document.body.classList.remove('noscroll');
+  if (immediate === true) { w.remove(); return; }
+  w.classList.remove('open');
+  w.classList.add('closing');   // 閉じるアニメーション中も、下の画面をすぐ触れるようにする
+  setTimeout(() => w.remove(), 260);
+}
+function sheetErr(sh, msg) {
+  const el = $('.sheet-err', sh);
+  if (el) el.textContent = msg;
+}
+
+let toastTimer = null;
+function toast(msg, action) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action.label)}</button>` : ''}`;
+  if (action) $('button', el).onclick = () => { hideToast(); action.fn(); };
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, action ? 5000 : 2400);
+}
+function hideToast() { $('#toast').classList.remove('show'); }
+
+/* ========== 画面の切り替え・操作 ========== */
+function render() {
+  $$('.tabbar [data-tab]').forEach(b => {
+    if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  ({ today: renderToday, trend: renderTrend, coach: renderCoach, settings: renderSettings })[ui.tab]();
+}
+function switchTab(tab) {
+  ui.tab = TABS.includes(tab) ? tab : 'today';
+  history.replaceState(null, '', ui.tab === 'today' ? location.pathname + location.search : '#' + ui.tab);
+  render();
+  window.scrollTo(0, 0);
+}
+function setDay(d) {
+  const t = todayStr();
+  ui.date = d > t ? t : d;
+  ui.followToday = ui.date === t;
+  renderToday();
+}
+
+const ACTIONS = {
+  tab: el => switchTab(el.dataset.tab),
+  rec: el => addLog(el.dataset.id),
+  'log-edit': el => openLogSheet(el.dataset.id),
+  'day-prev': () => setDay(addDays(ui.date, -1)),
+  'day-next': () => setDay(addDays(ui.date, 1)),
+  'day-today': () => setDay(todayStr()),
+  'day-go': el => setDay(el.dataset.date),
+  'eiken-add': () => openEikenSheet(null),
+  'eiken-edit': el => openEikenSheet(Number(el.dataset.idx)),
+  'eiken-prompt': () => copyPrompt(PROMPT_EIKEN, 'コピーしました。成績表の写真と一緒にAIに送ってください'),
+  'paste-open': () => openPasteSheet(),
+  'menu-add': () => openMenuSheet(null),
+  'menu-edit': el => openMenuSheet(el.dataset.id),
+  'menu-up': el => moveMenu(el.dataset.id, -1),
+  'menu-down': el => moveMenu(el.dataset.id, 1),
+  'backup-export': () => exportBackup(),
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el, e);
+});
+view.addEventListener('input', onField);
+view.addEventListener('change', onField);
+$('#import-file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) importBackup(f);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && curSheet) closeSheet(); });
+// アプリに戻ってきたとき、日付が変わっていたら「今日」を進める
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  const t = todayStr();
+  if (ui.followToday && ui.date !== t) {
+    ui.date = t;
+    if (ui.tab === 'today' && !curSheet) renderToday();
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
