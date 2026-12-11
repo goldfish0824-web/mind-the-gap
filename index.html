@@ -19,6 +19,7 @@
   --sk-R:#257de0;--sk-L:#f47230;--sk-W:#00b894;--sk-S:#f2a600;--sk-V:#ee7fac;
   --slot-n:#84b9f3;--slot-f:#1b64be;
   --toast:#1f1f1f;
+  --grid:#e7e7e7;--axis:#c2c2c2;--viz-sub:#6a4ce2;--viz-other:#a3a3a3;
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -29,6 +30,7 @@
     --sk-R:#338ced;--sk-L:#e76624;--sk-W:#00a888;--sk-S:#d28e05;--sk-V:#e24d8b;
     --slot-n:#1b64be;--slot-f:#6aabf1;
     --toast:#2e2e2e;
+    --grid:#303030;--axis:#474747;--viz-sub:#9887ef;--viz-other:#6f6f6f;
   }
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -364,6 +366,36 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .score-big{display:flex;align-items:baseline;gap:8px;margin:10px 0}
 .score-big span{font-size:14px;color:var(--ink-2)}
 .score-big b{font-size:40px;line-height:1}
+
+/* 推移 */
+.range-row{margin:20px 4px 0}
+.tiles{display:grid;gap:6px}
+.tiles.t3{grid-template-columns:repeat(3,1fr)}
+.tiles.t4{grid-template-columns:repeat(4,1fr)}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;min-height:70px;padding:8px 10px;border:0;border-radius:12px;background:var(--surface-2);text-align:left}
+.tile.on{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)}
+.tile-label{display:flex;align-items:center;gap:5px;max-width:100%;font-size:12px;font-weight:600;color:var(--ink-2)}
+.tile-label i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.tile-label span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile-val{font-size:20px;font-weight:700;line-height:1.25}
+.tile-val small{font-size:12px;font-weight:600;color:var(--ink-2);margin-left:1px}
+.tile-sub{font-size:11px;color:var(--ink-2);line-height:1.4}
+.tile-sub.up{color:var(--good-ink);font-weight:600}
+.chart-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:16px 0 6px;font-size:15px}
+.chart-head span{font-size:12px;color:var(--ink-2)}
+.chart-box{position:relative;height:210px}
+.chart-box.short{height:150px}
+.chart-msg{position:absolute;inset:0;display:grid;place-items:center;padding:0 20px;text-align:center;font-size:13px;line-height:1.6;color:var(--ink-2);background:var(--surface)}
+.slot-label{font-size:13px;font-weight:600;margin:16px 0 2px}
+.trend-legend{margin-top:12px}
+.tbl{margin-top:10px;font-size:13px}
+.tbl summary{cursor:pointer;font-weight:600;color:var(--link);min-height:40px;display:flex;align-items:center}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:2px -16px 0;padding:0 16px}
+.tbl table{border-collapse:collapse;min-width:100%;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--hair);white-space:nowrap}
+.tbl thead th{font-size:11px;font-weight:600;color:var(--ink-2);vertical-align:bottom;white-space:normal;line-height:1.35}
+.tbl tbody th{font-weight:600;text-align:left}
+.tbl th:first-child{position:sticky;left:0;background:var(--surface);text-align:left}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
@@ -778,6 +810,9 @@ const ui = {
   testDate: todayStr(),                                  // 面談：小テストの日付
   planWeek: dowJP(todayStr()) === '日' ? 'next' : 'this', // 面談：計画する週（日曜は来週、ほかの日は今週の残り）
   reportCopied: false,
+  trendRange: '3m',              // 推移：期間
+  trendTest: 'dictation_pct',    // 推移：グラフに出す小テストの項目
+  trendCse: null,                // 推移：グラフに出す技能（はじめは目標との差がいちばん大きい技能）
 };
 const view = $('#view');
 
@@ -1236,12 +1271,426 @@ function openLogSheet(id) {
   });
 }
 
-/* ========== 画面：推移・面談（あとのステップで作る） ========== */
+/* ========== 画面：推移 ========== */
+// Chart.js は推移の画面を開いたときに読み込む（バージョンを固定し、中身が変わっていないかも確かめる）
+const CHART_SRC = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js';
+const CHART_SRI = 'sha256-qnKBpGsr7nLVfYf3EP99TghbbERoGw63lVbdJRPJbqg=';
+const RANGES = { '3m': { label: '3か月', weeks: 13 }, '6m': { label: '6か月', weeks: 26 }, '1y': { label: '1年', weeks: 52 }, all: { label: 'すべて', weeks: 0 } };
+const SKILL_KEYS = Object.keys(SKILLS);   // R L W S V（積み上げの順番＝色の順番）
+const charts = {};
+let chartLoading = null;
+
+function loadChart() {
+  if (window.Chart) return Promise.resolve(window.Chart);
+  if (!chartLoading) {
+    chartLoading = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = CHART_SRC;
+      s.integrity = CHART_SRI;
+      s.crossOrigin = 'anonymous';
+      s.onload = () => (window.Chart ? resolve(window.Chart) : reject(new Error('Chart.js がありません')));
+      s.onerror = () => { s.remove(); reject(new Error('Chart.js を読み込めませんでした')); };
+      document.head.appendChild(s);
+    }).catch(err => { chartLoading = null; throw err; });   // 次に開いたときにもう一度試す
+  }
+  return chartLoading;
+}
+function destroyCharts(keys = Object.keys(charts)) {
+  for (const k of keys) { if (charts[k]) { charts[k].destroy(); delete charts[k]; } }
+}
+function withChart(draw) {
+  loadChart().then(C => {
+    if (ui.tab !== 'trend') return;
+    C.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    C.defaults.font.size = 11;
+    try { draw(); } catch (err) {
+      console.error(err);
+      $$('.chart-msg').forEach(m => { m.textContent = 'グラフを表示できませんでした（数値は「表で見る」で見られます）'; });
+    }
+  }, err => {
+    console.error(err);
+    $$('.chart-msg').forEach(m => { m.textContent = 'グラフを読み込めませんでした。ネットにつながっているときに開き直してください（数値は「表で見る」で見られます）'; });
+  });
+}
+
+const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function vizColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue(n).trim();
+  return { v, ink2: v('--ink-2'), grid: v('--grid'), axis: v('--axis'), surface: v('--surface'), toast: v('--toast'), other: v('--viz-other'), sk: k => v('--sk-' + k) };
+}
+const round1 = n => Math.round(n * 10) / 10;
+const weekRange = ws => `${fmtMD(ws)}〜${fmtMD(addDays(ws, 6))}`;
+
+// 線のグラフ用：縦軸の幅が狭すぎて小さな差が大きく見えないように、最低限の幅（span）をとる
+function yRange(vals, span) {
+  const v = vals.filter(x => x != null && isFinite(x));
+  if (!v.length) return {};
+  const lo = Math.min(...v), hi = Math.max(...v);
+  const s = Math.max(hi - lo, span), mid = (hi + lo) / 2;
+  let min = mid - s * 0.6, max = mid + s * 0.6;
+  if (min < 0) { max -= min; min = 0; }
+  return { suggestedMin: min, suggestedMax: max };
+}
+
+// 点線の目標ラインと、線のグラフで指している週の縦線
+const vizPlugins = [{
+  id: 'mtgCross',
+  beforeDatasetsDraw(chart) {
+    if (chart.config.type !== 'line') return;
+    const act = chart.tooltip ? chart.tooltip.getActiveElements() : [];
+    if (!act.length) return;
+    const { ctx, chartArea: a } = chart, x = act[0].element.x;
+    ctx.save(); ctx.strokeStyle = vizColors().axis; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, a.top); ctx.lineTo(x, a.bottom); ctx.stroke(); ctx.restore();
+  },
+}, {
+  id: 'mtgRef',
+  beforeDatasetsDraw(chart, _args, o) {
+    if (!o || o.value == null) return;
+    const { ctx, chartArea: a, scales: { y } } = chart;
+    const py = y.getPixelForValue(o.value);
+    if (py < a.top - 1 || py > a.bottom + 1) return;
+    ctx.save();
+    ctx.strokeStyle = o.color; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = o.color; ctx.font = `600 11px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(o.label, a.left + 4, py - 3);
+    ctx.restore();
+  },
+}];
+
+function chartOpts(c, o) {
+  const yt = (o.y && o.y.ticks) || {};
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: reduceMotion() ? false : { duration: 350 },
+    interaction: { mode: 'index', intersect: false },
+    layout: { padding: { top: 6, right: 4 } },
+    plugins: {
+      legend: { display: false },
+      mtgRef: o.ref ? { ...o.ref, color: c.ink2 } : false,
+      tooltip: {
+        backgroundColor: c.toast, titleColor: '#fff', bodyColor: '#fff', footerColor: 'rgba(255,255,255,.75)',
+        titleFont: { size: 12, weight: '600' }, bodyFont: { size: 13, weight: '700' }, footerFont: { size: 12, weight: '400' },
+        padding: 10, cornerRadius: 10, caretSize: 5, boxPadding: 4,
+        displayColors: !!o.stacked, usePointStyle: true,
+        filter: item => item.raw != null && (!o.stacked || item.raw > 0),
+        itemSort: (a, b) => b.datasetIndex - a.datasetIndex,   // 積み上げは上の段から
+        callbacks: {
+          title: items => (items.length ? o.title(items[0].dataIndex) : ''),
+          label: o.label,
+          labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 }),
+          labelColor: item => ({ borderColor: item.dataset.keyColor, backgroundColor: item.dataset.keyColor, borderWidth: 3 }),
+          footer: items => (items.length && o.footer ? o.footer(items[0].dataIndex) : ''),
+        },
+      },
+    },
+    scales: {
+      x: { stacked: !!o.stacked, offset: true, grid: { display: false }, border: { color: c.axis }, ticks: { color: c.ink2, maxRotation: 0, autoSkipPadding: 10 } },
+      y: { stacked: !!o.stacked, grid: { color: c.grid }, border: { display: false }, ...o.y, ticks: { color: c.ink2, maxTicksLimit: 5, callback: v => fmtN(v), ...yt } },
+    },
+  };
+}
+function lineDataset(c, color, data, label) {
+  return {
+    label, data, keyColor: color, borderColor: color, backgroundColor: color,
+    borderWidth: 2, borderCapStyle: 'round', borderJoinStyle: 'round', tension: 0, spanGaps: true,
+    pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: color, pointBorderColor: c.surface, pointBorderWidth: 2, pointHoverBorderWidth: 2,
+  };
+}
+// 読み込み中にタイルや期間を続けて切り替えても重ならないように、前のグラフを消してから描く
+function newChart(id, key, cfg) {
+  const cv = $('#' + id);
+  if (!cv) return;
+  destroyCharts([key]);
+  const old = Chart.getChart(cv);
+  if (old) old.destroy();
+  charts[key] = new Chart(cv, cfg);
+  const msg = cv.parentElement.querySelector('.chart-msg');
+  if (msg) msg.remove();
+}
+
+const chartBox = (id, label, cls = '') => `<div class="chart-box${cls ? ' ' + cls : ''}">
+    <canvas id="${id}" role="img" aria-label="${esc(label)}"></canvas><div class="chart-msg">グラフを読み込み中…</div></div>`;
+// 表で見る：見出し（head）は作る側でエスケープ済み、セル（rows）も作る側でエスケープする
+const tableView = (head, rows, note = '') => `<details class="tbl"><summary>表で見る</summary>
+    <div class="tbl-scroll"><table>
+      <thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.map((v, i) => (i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody>
+    </table></div>${note ? `<p class="note">${note}</p>` : ''}</details>`;
+const emptyCard = (id, title, msg, tab, btn) => `<section class="card" id="${id}">
+    <div class="card-head"><h2>${title}</h2></div>
+    <div class="empty-plan"><p>${msg}</p><button class="btn small" data-act="tab" data-tab="${tab}">${btn}</button></div>
+  </section>`;
+function tileHtml(act, key, on, color, label, val, sub, subCls = '') {
+  return `<button type="button" class="tile${on ? ' on' : ''}" data-act="${act}" data-k="${key}" aria-pressed="${on}">
+      <span class="tile-label"><i style="--c:var(${color})"></i><span>${esc(label)}</span></span>
+      <span class="tile-val">${val}</span><span class="tile-sub${subCls}">${sub}</span></button>`;
+}
+
+/* ---- 期間（週の並び） ---- */
+function dataStartWeek() {
+  const today = todayStr();
+  let first = null;
+  for (const l of D.logs) if (l.date <= today && (!first || l.date < first)) first = l.date;
+  for (const t of D.tests) if (hasTestValue(t) && t.date <= today && (!first || t.date < first)) first = t.date;
+  return first ? weekStart(first) : null;
+}
+function trendWeeks() {
+  const cur = weekStart(todayStr());
+  const ds = dataStartWeek() || cur;
+  const n = (RANGES[ui.trendRange] || RANGES['3m']).weeks;
+  let first = n ? addDays(cur, -7 * (n - 1)) : ds;
+  if (ds > first) first = ds;                       // 記録を始める前の週は並べない
+  const min4 = addDays(cur, -21);
+  if (first > min4) first = min4;                   // ただし少なくとも4週は並べる
+  const weeks = [];
+  for (let w = first; w <= cur; w = addDays(w, 7)) weeks.push(w);
+  return weeks;
+}
+
+/* ---- 英検CSEスコア ---- */
+const eikenSorted = () => D.eiken_history.filter(e => isYmd(e.date)).slice().sort((a, b) => a.date.localeCompare(b.date));
+
+function trendCseCard() {
+  const hist = eikenSorted();
+  if (!hist.length) return emptyCard('tr-cse', '英検CSEスコア', '英検の成績を入れると、ここに推移が出ます。', 'settings', '設定へ');
+  const G = calcGap();
+  if (!CSE_KEYS.includes(ui.trendCse)) {
+    const gaps = G.rows.filter(r => r.cur != null && r.target != null).sort((a, b) => (b.target - b.cur) - (a.target - a.cur));
+    ui.trendCse = gaps.length ? gaps[0].k : (G.rows.find(r => r.cur != null) || G.rows[0]).k;
+  }
+  const k = ui.trendCse;
+  const tiles = G.rows.map(r => {
+    const done = r.cur != null && r.target != null && r.cur >= r.target;
+    const sub = r.target == null ? '目標なし' : r.cur == null ? `目標 ${fmtN(r.target)}` : done ? '目標達成' : `あと${fmtN(r.target - r.cur)}`;
+    return tileHtml('trend-cse', r.k, r.k === k, `--sk-${r.k}`, r.k, r.cur != null ? fmtN(r.cur) : '—', sub, done ? ' up' : '');
+  }).join('');
+  const row = G.rows.find(r => r.k === k);
+  const rows = hist.slice().reverse().map(e => [
+    fmtYMD(e.date), esc(e.grade),
+    ...CSE_KEYS.map(x => fmtN(e.cse[x])),
+    e.cse.total != null ? `${fmtN(e.cse.total)}${e.cse.S == null ? '（一次）' : ''}` : '—',
+    esc(e.result || '—'),
+  ]);
+  return `<section class="card" id="tr-cse">
+    <div class="card-head"><h2>英検CSEスコア</h2><span class="head-num">受験した${hist.length}回</span></div>
+    <div class="tiles t4" role="group" aria-label="グラフに出す技能">${tiles}</div>
+    <div class="chart-head"><b>${SKILLS[k]}（${k}）</b><span>${row.target != null ? `点線は目標 ${fmtN(row.target)}` : '目標のCSEスコアは設定で入れられます'}</span></div>
+    ${hist.some(e => e.cse[k] != null) ? chartBox('cv-cse', `${SKILLS[k]}のCSEスコアの推移`) : '<p class="empty-s">この技能の成績はまだありません。</p>'}
+    ${tableView(['受験日', '級', 'R', 'L', 'W', 'S', '合計', '結果'], rows)}
+  </section>`;
+}
+
+function drawCseChart() {
+  if (!$('#cv-cse')) return;
+  const hist = eikenSorted();
+  const k = ui.trendCse;
+  const t = D.settings.goal.target_cse[k];
+  const vals = hist.map(e => e.cse[k]);
+  const c = vizColors();
+  newChart('cv-cse', 'cse', {
+    type: 'line',
+    data: { labels: hist.map(e => fmtYMD(e.date)), datasets: [lineDataset(c, c.sk(k), vals, SKILLS[k])] },
+    options: chartOpts(c, {
+      y: yRange([...vals, t], 100),
+      title: i => `${fmtYMD(hist[i].date)}　${hist[i].grade}`,
+      label: item => `${SKILLS[k]}　${fmtN(item.raw)}`,
+      footer: i => [hist[i].result || '', t == null ? '' : vals[i] >= t ? '目標に届いています' : `目標まであと${fmtN(t - vals[i])}`].filter(Boolean),
+      ref: t != null ? { value: t, label: `目標 ${fmtN(t)}` } : null,
+    }),
+    plugins: vizPlugins,
+  });
+}
+
+/* ---- 小テスト ---- */
+function testItems() {
+  const sg = D.settings.sub_goal;
+  const u = sg.unit || '%';
+  return [
+    { k: 'dictation_pct', name: 'リスニング', desc: '1分間のディクテーションの正答率', unit: '%', color: '--sk-L', span: 20 },
+    { k: 'reading_wpm', name: 'リーディング', desc: '1分あたりに読んだ語数', unit: 'wpm', color: '--sk-R', span: 40 },
+    { k: 'writing_score', name: 'ライティング', desc: `採点の点数（${W_MAX}点満点）`, unit: '点', max: 'writing_max', full: W_MAX, color: '--sk-W', span: 8 },
+    { k: 'speaking_score', name: 'スピーキング', desc: `採点の点数（${S_MAX}点満点）`, unit: '点', max: 'speaking_max', full: S_MAX, color: '--sk-S', span: 10 },
+    { k: 'sub_goal_pct', name: sg.name || '自分用の指標', desc: '洋画の1シーンを字幕なしで見た理解度', unit: u, color: '--viz-sub', span: 20, target: sg.target },
+  ];
+}
+const testVal = (it, t) => (it.max ? `${fmtN(t[it.k])} / ${fmtN(t[it.max] ?? it.full)}` : `${fmtN(t[it.k])}${it.unit}`);
+// 週ごとに、その週のいちばん新しい記録を1つ使う（記録のない週は線をつなぐだけ）
+const testPoints = (weeks, k) => weeks.map(ws => {
+  const end = addDays(ws, 6);
+  return D.tests.filter(t => t.date >= ws && t.date <= end && t[k] != null).pop() || null;
+});
+
+function trendTestCard(weeks) {
+  if (!D.tests.some(hasTestValue)) return emptyCard('tr-test', '小テスト', '小テストを記録すると、ここに推移が出ます。', 'coach', '面談へ');
+  const from = weeks[0];
+  const items = testItems();
+  if (!items.some(i => i.k === ui.trendTest)) ui.trendTest = items[0].k;
+  const tiles = items.map(it => {
+    const recs = D.tests.filter(t => t[it.k] != null);
+    const last = recs.filter(t => t.date >= from).pop() || null;
+    const prev = last ? recs.filter(t => t.date < last.date).pop() || null : null;
+    let sub = '記録なし', cls = '', val = '—';
+    if (last) {
+      val = it.max ? `${fmtN(last[it.k])}<small>/${fmtN(last[it.max] ?? it.full)}</small>` : `${fmtN(last[it.k])}<small>${esc(it.unit)}</small>`;
+      if (!prev) sub = '初回';
+      else {
+        const d = round1(last[it.k] - prev[it.k]);
+        sub = d > 0 ? `前回から▲${fmtN(d)}` : d < 0 ? `前回から▼${fmtN(-d)}` : '前回と同じ';
+        if (d > 0) cls = ' up';
+      }
+    }
+    return tileHtml('trend-test', it.k, it.k === ui.trendTest, it.color, it.name, val, sub, cls);
+  }).join('');
+  const it = items.find(i => i.k === ui.trendTest);
+  const inRange = D.tests.filter(t => t.date >= from && hasTestValue(t));
+  const rows = inRange.slice().reverse().map(t => [fmtYMD(t.date), ...items.map(x => (t[x.k] == null ? '—' : x.max ? `${fmtN(t[x.k])}/${fmtN(t[x.max] ?? x.full)}` : fmtN(t[x.k])))]);
+  const head = ['日付', 'リスニング<br>%', 'リーディング<br>wpm', 'ライティング<br>点', 'スピーキング<br>点', `${esc(items[4].name)}<br>${esc(items[4].unit)}`];
+  return `<section class="card" id="tr-test">
+    <div class="card-head"><h2>小テスト</h2><span class="head-num">${fmtYMD(from)}〜</span></div>
+    <div class="tiles t3" role="group" aria-label="グラフに出す項目">${tiles}</div>
+    <div class="chart-head"><b>${esc(it.name)}</b><span>${esc(it.desc)}${it.target != null ? `・点線は目標 ${fmtN(it.target)}${esc(it.unit)}` : ''}</span></div>
+    ${inRange.some(t => t[it.k] != null) ? chartBox('cv-test', `${it.name}の推移`) : '<p class="empty-s">この期間に記録がありません。</p>'}
+    ${tableView(head, rows, inRange.length ? '' : 'この期間に記録がありません。')}
+  </section>`;
+}
+
+function drawTestChart() {
+  const it = testItems().find(i => i.k === ui.trendTest);
+  if (!it || !$('#cv-test')) return;
+  const weeks = trendWeeks();
+  const pts = testPoints(weeks, it.k);
+  const vals = pts.map(t => (t ? t[it.k] : null));
+  const c = vizColors();
+  newChart('cv-test', 'test', {
+    type: 'line',
+    data: { labels: weeks.map(fmtMD), datasets: [lineDataset(c, c.v(it.color), vals, it.name)] },
+    options: chartOpts(c, {
+      y: yRange([...vals, it.target], it.span),
+      title: i => (pts[i] ? fmtJPDay(pts[i].date) : ''),
+      label: item => `${it.name}　${testVal(it, pts[item.dataIndex])}`,
+      footer: i => (it.target == null || !pts[i] ? '' : vals[i] >= it.target ? '目標に届いています' : `目標まであと${fmtN(round1(it.target - vals[i]))}${it.unit}`),
+      ref: it.target != null ? { value: it.target, label: `目標 ${fmtN(it.target)}${it.unit}` } : null,
+    }),
+    plugins: vizPlugins,
+  });
+}
+
+/* ---- 週ごとの学習時間 ---- */
+// 技能ごと・枠ごとの分数。複数の技能にまたがるメニューは、時間を技能の数で等分する
+function studyData(weeks) {
+  const idx = new Map(weeks.map((w, i) => [w, i]));
+  const by = {};
+  for (const slot of ['nagara', 'focus']) {
+    by[slot] = {};
+    for (const k of [...SKILL_KEYS, 'other']) by[slot][k] = weeks.map(() => 0);
+  }
+  for (const l of D.logs) {
+    const i = idx.get(weekStart(l.date));
+    if (i == null || !by[l.slot]) continue;
+    const m = menuById(l.menu_id);
+    const sk = m && m.skills.length ? m.skills : ['other'];
+    for (const k of sk) by[l.slot][k][i] += (l.min || 0) / sk.length;
+  }
+  const total = slot => weeks.map((_, i) => Object.values(by[slot]).reduce((s, a) => s + a[i], 0));
+  return { by, n: total('nagara'), f: total('focus') };
+}
+const skillLabel = k => (k === 'other' ? 'その他' : SKILLS[k]);
+const skillColorVar = k => (k === 'other' ? '--viz-other' : `--sk-${k}`);
+
+function trendStudyCard(weeks) {
+  if (!D.logs.length) return emptyCard('tr-study', '週ごとの学習時間', '学習を記録すると、ここに週ごとの学習時間が出ます。', 'today', '今日へ');
+  const S = studyData(weeks);
+  const cur = weekStart(todayStr());
+  const ds = dataStartWeek();
+  // 平均は、記録を始めた週から先週まで（今週は途中なので入れない）
+  const full = weeks.map((w, i) => i).filter(i => weeks[i] < cur && (!ds || weeks[i] >= ds));
+  const use = full.length ? full : [weeks.length - 1];
+  const avg = arr => Math.round(use.reduce((s, i) => s + arr[i], 0) / use.length);
+  const aN = avg(S.n), aF = avg(S.f);
+  const keys = [...SKILL_KEYS, 'other'].filter(k => weeks.some((_, i) => S.by.nagara[k][i] + S.by.focus[k][i] > 0));
+  const r = v => fmtN(Math.round(v));
+  const rows = weeks.map((ws, i) => {
+    const W = weekStats(ws);
+    const rate = W.plan && W.plannedTotal ? `${Math.round((W.actualTotal / W.plannedTotal) * 100)}%` : '—';
+    return [fmtMD(ws), ...keys.map(k => r(S.by.nagara[k][i] + S.by.focus[k][i])), r(S.n[i]), r(S.f[i]), r(S.n[i] + S.f[i]), W.plan ? r(W.plannedTotal) : '—', rate];
+  }).reverse();
+  const head = ['週', ...keys.map(k => (k === 'other' ? 'その他' : SKILL_SHORT[k])), 'ながら', '集中', '合計', '計画', '達成率'];
+  return `<section class="card" id="tr-study">
+    <div class="card-head"><h2>週ごとの学習時間</h2><span class="head-num">${fmtYMD(weeks[0])}〜</span></div>
+    <div class="week-sum"><div><span class="big">${fmtN(aN + aF)}</span>分</div>
+      <div class="week-rate">${full.length ? `1週あたりの平均（今週を除く${full.length}週）` : '今週の合計'}<br>ながら ${fmtN(aN)}分・集中 ${fmtN(aF)}分</div></div>
+    <div class="legend trend-legend">${keys.map(k => `<span><i style="--c:var(${skillColorVar(k)})"></i>${skillLabel(k)}</span>`).join('')}</div>
+    <div class="slot-label">集中枠</div>
+    ${chartBox('cv-study-f', '週ごとの集中枠の学習時間（技能別）', 'short')}
+    <div class="slot-label">ながら枠</div>
+    ${chartBox('cv-study-n', '週ごとのながら枠の学習時間（技能別）', 'short')}
+    <p class="note">シャドーイングのように複数の技能にまたがる学習は、時間を技能の数で等分しています。週は月曜はじまりです。</p>
+    ${tableView(head, rows, '分数は記録の合計（技能別は ながら枠と集中枠の合計）。達成率は、計画がある週の、計画に対する実績（小テストの20分を含む）。')}
+  </section>`;
+}
+
+function drawStudyCharts() {
+  if (!$('#cv-study-f')) return;
+  const weeks = trendWeeks();
+  const S = studyData(weeks);
+  const c = vizColors();
+  // 2つのグラフの縦軸をそろえて、ながら枠と集中枠を同じ目盛りで比べられるようにする
+  const top = Math.max(30, ...S.n, ...S.f);
+  const step = top <= 120 ? 30 : top <= 360 ? 60 : top <= 720 ? 120 : 240;
+  const max = Math.ceil(top / step) * step;
+  for (const [slot, id, key, name] of [['focus', 'cv-study-f', 'studyF', '集中枠'], ['nagara', 'cv-study-n', 'studyN', 'ながら枠']]) {
+    const keys = [...SKILL_KEYS, 'other'].filter(k => S.by[slot][k].some(v => v > 0));
+    const tot = slot === 'focus' ? S.f : S.n;
+    newChart(id, key, {
+      type: 'bar',
+      data: {
+        labels: weeks.map(fmtMD),
+        datasets: keys.map(k => {
+          const col = k === 'other' ? c.other : c.sk(k);
+          return {
+            label: skillLabel(k), data: S.by[slot][k], keyColor: col, backgroundColor: col,
+            borderColor: c.surface, borderWidth: { top: 2, right: 0, bottom: 0, left: 0 }, borderSkipped: 'start', borderRadius: 4,
+            maxBarThickness: 24, categoryPercentage: 0.8, barPercentage: 0.9,
+          };
+        }),
+      },
+      options: chartOpts(c, {
+        stacked: true,
+        y: { min: 0, max, ticks: { stepSize: step } },
+        title: i => `${weekRange(weeks[i])}の${name}`,
+        label: item => `${fmtN(Math.round(item.raw))}分　${item.dataset.label}`,
+        footer: i => `合計 ${fmtN(Math.round(tot[i]))}分`,
+      }),
+    });
+  }
+}
+
+/* ---- 画面 ---- */
 function renderTrend() {
+  destroyCharts();
+  const weeks = trendWeeks();
+  const hasData = D.logs.length > 0 || D.tests.some(hasTestValue);
   view.innerHTML = `<h1 class="page-title">推移</h1>
-    <section class="card placeholder">
-      <p>小テストの推移、週ごとの学習時間、英検CSEスコアの推移のグラフは、制作ステップ3で作ります。</p>
-    </section>`;
+    ${trendCseCard()}
+    ${hasData ? `<div class="range-row"><span class="label">期間（小テスト・学習時間）</span>
+      <div class="seg">${Object.entries(RANGES).map(([k, r]) => `<button type="button" data-act="trend-range" data-v="${k}" class="${ui.trendRange === k ? 'on' : ''}">${r.label}</button>`).join('')}</div></div>` : ''}
+    ${trendTestCard(weeks)}
+    ${trendStudyCard(weeks)}`;
+  withChart(() => { drawCseChart(); drawTestChart(); drawStudyCharts(); });
+}
+// タイルを切り替えたときは、そのカードだけ描き直す
+function swapTrendCard(id, html, keys, draw) {
+  destroyCharts(keys);
+  const el = $('#' + id);
+  if (!el) return;
+  el.outerHTML = html;
+  withChart(draw);
 }
 /* ========== 画面：面談 ========== */
 function planWeekOptions() {
@@ -1589,7 +2038,7 @@ function renderSettings() {
     <p class="note">Safariは、しばらく開かないサイトのデータを消すことがあります。面談の最後に書き出して、「ファイル」アプリ（iCloud Driveなど）に保存しておきましょう。読み込むと、今のデータは置き換わります。</p>
   </section>
 
-  <p class="foot">MIND THE GAP（制作ステップ2）<br>データはこの端末のブラウザの中だけに保存され、外には送られません。</p>`;
+  <p class="foot">MIND THE GAP（制作ステップ3）<br>データはこの端末のブラウザの中だけに保存され、外には送られません。</p>`;
 }
 
 function timeSumHTML() {
@@ -2101,6 +2550,7 @@ function hideToast() { $('#toast').classList.remove('show'); }
 
 /* ========== 画面の切り替え・操作 ========== */
 function render() {
+  destroyCharts();
   $$('.tabbar [data-tab]').forEach(b => {
     if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -2143,6 +2593,15 @@ const ACTIONS = {
   'score-prompt': el => copyPrompt(
     el.dataset.skill === 'S' ? promptSpeaking(ui.testDate) : promptWriting(ui.testDate),
     'コピーしました。最後に課題（テーマ）と答案を書き足して、AIに送ってください'),
+  'trend-range': el => { ui.trendRange = RANGES[el.dataset.v] ? el.dataset.v : '3m'; renderTrend(); },
+  'trend-test': el => {
+    ui.trendTest = el.dataset.k;
+    swapTrendCard('tr-test', trendTestCard(trendWeeks()), ['test'], drawTestChart);
+  },
+  'trend-cse': el => {
+    ui.trendCse = el.dataset.k;
+    swapTrendCard('tr-cse', trendCseCard(), ['cse'], drawCseChart);
+  },
 };
 
 document.addEventListener('click', e => {
@@ -2159,6 +2618,12 @@ $('#import-file').addEventListener('change', e => {
   if (f) importBackup(f);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && curSheet) closeSheet(); });
+// ダークモードに切り替わったら、グラフの色を描き直す
+if (window.matchMedia) {
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const onScheme = () => { if (ui.tab === 'trend' && !curSheet) renderTrend(); };
+  if (mq.addEventListener) mq.addEventListener('change', onScheme); else if (mq.addListener) mq.addListener(onScheme);
+}
 // アプリに戻ってきたとき、日付が変わっていたら「今日」を進める
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
