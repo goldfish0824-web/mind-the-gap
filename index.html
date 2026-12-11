@@ -3,34 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0f1f43" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1730" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="MIND THE GAP">
 <title>MIND THE GAP</title>
 <style>
+/* デザイン：駅のホーム（濃紺の案内表示・黄色い点字ブロックのホームの縁・路線の色） */
 :root{
   color-scheme:light dark;
-  --page:#f4f4f1;--surface:#fff;--surface-2:#efefeb;--field:#f8f8f6;--ghost:rgba(11,11,11,.07);
-  --ink:#191919;--ink-2:#666;--ink-3:#8f8f8f;--hair:rgba(11,11,11,.10);
-  --primary:#1b64be;--on-primary:#fff;--link:#1b64be;
-  --edge:#f2c230;
+  --page:#e8ebf0;--surface:#fff;--surface-2:#eef1f5;--field:#f6f7f9;--ghost:rgba(14,21,37,.07);
+  --ink:#0e1525;--ink-2:#566074;--ink-3:#8a93a3;--hair:rgba(14,21,37,.10);
+  --primary:#14295a;--on-primary:#fff;--link:#1a4fb5;
+  --sign:#0f1f43;--sign-2:#1b2f5e;--sign-ink-2:rgba(255,255,255,.66);--sign-hair:rgba(255,255,255,.12);
+  --edge:#ffcd00;
   --good:#0aac23;--good-ink:#006c10;--danger:#dc3c3d;--serious:#f18a59;
   --sk-R:#257de0;--sk-L:#f47230;--sk-W:#00b894;--sk-S:#f2a600;--sk-V:#ee7fac;
   --slot-n:#84b9f3;--slot-f:#1b64be;
-  --toast:#1f1f1f;
+  --toast:#0f1f43;
   --grid:#e7e7e7;--axis:#c2c2c2;--viz-sub:#6a4ce2;--viz-other:#a3a3a3;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --page:#0b0b0b;--surface:#191919;--surface-2:#262626;--field:#111;--ghost:rgba(255,255,255,.08);
-    --ink:#efefef;--ink-2:#9c9c9c;--ink-3:#6f6f6f;--hair:rgba(255,255,255,.10);
-    --primary:#2370cd;--link:#6aabf1;
+    --page:#070a12;--surface:#121826;--surface-2:#1c2434;--field:#0c111c;--ghost:rgba(255,255,255,.08);
+    --ink:#eef1f6;--ink-2:#9aa4b5;--ink-3:#6b7486;--hair:rgba(255,255,255,.09);
+    --primary:#ffcd00;--on-primary:#10131a;--link:#ffd54a;
+    --sign:#0b1730;--sign-2:#16264a;
     --good-ink:#53c556;--danger:#eb6263;
     --sk-R:#338ced;--sk-L:#e76624;--sk-W:#00a888;--sk-S:#d28e05;--sk-V:#e24d8b;
     --slot-n:#1b64be;--slot-f:#6aabf1;
-    --toast:#2e2e2e;
-    --grid:#303030;--axis:#474747;--viz-sub:#9887ef;--viz-other:#6f6f6f;
+    --toast:#1c2a4d;
+    --grid:#262f40;--axis:#3c4658;--viz-sub:#9887ef;--viz-other:#6b7486;
   }
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -41,18 +44,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* ヘッダー・ページ */
-.appbar{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 20px 0}
-.wordmark{font-weight:800;letter-spacing:.16em;font-size:15px}
-.edge-line{width:56px;height:4px;border-radius:2px;background:var(--edge);margin-top:6px}
-#view{max-width:560px;margin:0 auto;padding:4px 16px calc(100px + env(safe-area-inset-bottom))}
-.page-title{font-size:26px;font-weight:800;margin:16px 4px 4px}
+/* ヘッダー（駅の案内表示の帯）と、ホームの縁（黄色い点字ブロック） */
+.appbar{background:var(--sign);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 13px}
+.appbar-in{max-width:560px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wordmark{font-weight:900;letter-spacing:.2em;font-size:17px;line-height:1}
+.appbar-sub{font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--sign-ink-2);white-space:nowrap}
+.platform{height:9px;background:radial-gradient(circle,rgba(0,0,0,.2) 1.1px,transparent 1.5px) 0 0/7px 7px,var(--edge);box-shadow:inset 0 -2px 0 rgba(0,0,0,.14)}
+#view{max-width:560px;margin:0 auto;padding:6px 16px calc(100px + env(safe-area-inset-bottom))}
+/* ページの名前は、駅名の看板のように日本語＋英語 */
+.page-title{font-size:28px;font-weight:900;line-height:1.15;margin:18px 4px 8px;padding-left:12px;border-left:5px solid var(--edge)}
+.page-title::after,.card h2[data-en]::after{content:attr(data-en);display:block;font-size:10px;font-weight:800;letter-spacing:.18em;color:var(--ink-3);margin-top:3px;line-height:1.2}
+.page-title::after{font-size:11px;margin-top:5px}
 
 /* カード */
-.card{background:var(--surface);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 0 0 1px var(--hair)}
-.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.card h2{margin:0;font-size:17px;font-weight:700}
-.card>h2{margin-bottom:10px}
+.card{background:var(--surface);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(14,21,37,.05)}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card h2{margin:0;font-size:18px;font-weight:800;letter-spacing:.01em}
+.card>h2{margin-bottom:12px}
 .head-num{font-size:13px;color:var(--ink-2)}
 .head-num b{font-size:16px;color:var(--ink);margin:0 1px}
 .note{font-size:12px;color:var(--ink-2);margin:10px 0 0;line-height:1.6}
@@ -62,7 +70,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .muted{color:var(--ink-2)}
 
 /* ボタン */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:600;text-decoration:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:700;text-decoration:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
 .btn:active{transform:scale(.98);filter:brightness(.95)}
 .btn.primary{background:var(--primary);color:var(--on-primary)}
 .btn.danger{color:var(--danger);background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
@@ -83,44 +91,52 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 .meter>b{display:block;height:100%;border-radius:4px;background:var(--fill);transition:width .3s}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 
-/* GAP */
-.gap-card{position:relative;overflow:hidden;padding-top:22px}
-.gap-card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--edge)}
+/* GAP（発車案内板のような濃紺のボード。数字は黄色） */
+.gap-card{position:relative;overflow:hidden;padding-top:18px;background:var(--sign);color:#fff;box-shadow:0 6px 18px rgba(15,31,67,.18);
+  --ink:#fff;--ink-2:var(--sign-ink-2);--ink-3:rgba(255,255,255,.46);--hair:var(--sign-hair);--surface-2:var(--sign-2);--good-ink:#53c556;
+  --sk-R:#338ced;--sk-L:#e76624;--sk-W:#00a888;--sk-S:#d28e05;--sk-V:#e24d8b}
 .gap-top{display:flex;align-items:center;gap:8px}
-.eyebrow{font-weight:800;letter-spacing:.16em;font-size:13px}
+.eyebrow{font-weight:900;letter-spacing:.2em;font-size:12px;color:var(--edge)}
 .gap-meta{color:var(--ink-2);font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--surface-2);white-space:nowrap}
 .pill b{font-size:16px;margin:0 2px}
 .pill.warn{color:var(--danger)}
+.gap-card .pill b{color:var(--edge)}
+.gap-card .pill.warn{color:#ff9e9e}
+.gap-card .lead{color:rgba(255,255,255,.86)}
+.gap-card .btn.primary{background:var(--edge);color:#10131a}
 .gap-hero{display:flex;align-items:baseline;gap:8px;margin:12px 0 2px}
-.gap-pre{font-size:15px;color:var(--ink-2);font-weight:600}
-.gap-num{font-size:48px;font-weight:700;line-height:1.05}
-.gap-unit{font-size:15px;color:var(--ink-2);font-weight:600}
+.gap-pre{font-size:15px;color:var(--ink-2);font-weight:700}
+.gap-num{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--edge)}
+.gap-unit{font-size:14px;color:var(--ink-2);font-weight:800;letter-spacing:.12em}
 .gap-hero.done{color:var(--good-ink);align-items:center}
-.gap-hero.done .gap-num{font-size:34px}
+.gap-hero.done .gap-num{font-size:34px;color:var(--good-ink)}
 .gap-hero.done svg{width:34px;height:34px}
-.gap-sub{margin:4px 0 14px;color:var(--ink-2);font-size:13px;line-height:1.6}
+.gap-sub{margin:6px 0 14px;color:var(--ink-2);font-size:12px;line-height:1.6}
 .skrows{display:grid;gap:12px;border-top:1px solid var(--hair);padding-top:14px}
 .skrow{display:grid;grid-template-columns:1fr auto auto;align-items:baseline;column-gap:12px;row-gap:6px}
-.skrow-name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:14px;min-width:0}
+.skrow-name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;font-size:14px;min-width:0}
 .skrow-name span{color:var(--ink-2);font-size:13px}
 .skrow-name .older{font-size:11px;color:var(--ink-3)}
-.skrow-nums{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.skrow-nums{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .skrow-nums span{color:var(--ink-3);font-weight:400;font-size:13px}
 .skrow-gap{font-size:13px;color:var(--ink-2);min-width:68px;text-align:right}
 .skrow-gap b{color:var(--ink);font-size:15px;margin-left:2px}
 .skrow .meter{grid-column:1/-1}
+.gap-card .meter{height:6px;background:rgba(255,255,255,.12)}
 .ok{color:var(--good-ink);font-weight:700;display:inline-flex;align-items:center;gap:2px}
 .ok svg{width:14px;height:14px}
+/* 路線記号のような、技能の丸いマーク（白地に技能の色の輪。文字は黒で読みやすく） */
+.lb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#10131a;box-shadow:inset 0 0 0 3.5px var(--c);font-size:11px;font-weight:900;font-style:normal;line-height:1;flex:none}
 
 /* バックアップのお知らせ */
-.banner{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border-radius:14px;padding:10px 10px 10px 14px;font-size:14px;margin:12px 0;box-shadow:0 0 0 1px var(--hair),inset 4px 0 0 var(--edge)}
+.banner{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;font-weight:600;margin:12px 0;box-shadow:0 0 0 1px var(--hair),inset 6px 0 0 var(--edge)}
 
 /* 日付の切り替え */
 .daybar{display:flex;align-items:center;gap:8px;margin:22px 0 4px}
 .daybar-mid{flex:1;text-align:center;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.daybar-date{font-size:19px;font-weight:700;line-height:1.3}
-.daybar-sub{font-size:12px;color:var(--ink-2)}
+.daybar-date{font-size:20px;font-weight:800;line-height:1.3}
+.daybar-sub{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--ink-3)}
 
 /* 今日の計画（枠） */
 .empty-plan{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--surface-2);border-radius:12px;padding:12px 12px 12px 14px;margin-bottom:16px}
@@ -134,7 +150,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 
 /* 学習メニューのボタン */
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.menu-btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:74px;padding:10px 12px;border-radius:14px;border:0;background:var(--surface-2);text-align:left;user-select:none;-webkit-user-select:none}
+.menu-btn{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:74px;padding:10px 12px 10px 16px;border-radius:10px;border:0;background:var(--surface-2);text-align:left;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden}
+.menu-btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--ink-3))}  /* 路線の色の帯（1つ目の技能の色） */
 .menu-btn:active{transform:scale(.97);filter:brightness(.94)}
 .menu-btn.just{animation:pop .6s ease-out}
 @keyframes pop{0%{box-shadow:0 0 0 0 var(--primary)}100%{box-shadow:0 0 0 12px transparent}}
@@ -227,7 +244,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 /* トグル・スイッチ・セグメント・ステッパー */
 .toggles{display:flex;flex-wrap:wrap;gap:8px}
 .tgl{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--hair);background:var(--surface);font-size:14px}
-.tgl[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tgl[aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 .switch-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .switch-row small{display:block;font-size:12px;color:var(--ink-2);font-weight:400;margin-top:2px}
 .switch{position:relative;display:inline-block;width:52px;height:32px;flex:none}
@@ -248,17 +265,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .stepper-val span{color:var(--ink-2)}
 .chips{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
 .chip{min-height:40px;min-width:0;padding:0;border-radius:20px;border:1px solid var(--hair);background:var(--surface);font-size:15px}
-.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
 
 /* シート（下から出る画面） */
 .sheet-wrap{position:fixed;inset:0;z-index:50}
 .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s}
-.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:calc(100% - 28px);display:flex;flex-direction:column;background:var(--surface);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:calc(100% - 28px);display:flex;flex-direction:column;background:var(--surface);border-radius:18px 18px 0 0;border-top:5px solid var(--edge);transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
 .sheet-wrap.open .sheet{transform:none}
 .sheet-wrap.open .sheet-bg{opacity:1}
 .sheet-wrap.closing{pointer-events:none}
 .sheet-head{display:flex;align-items:center;gap:8px;padding:12px 12px 4px 20px}
-.sheet-head h3{flex:1;margin:0;font-size:18px;line-height:1.35}
+.sheet-head h3{flex:1;margin:0;font-size:18px;font-weight:800;line-height:1.35}
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px 12px}
 .sheet-body>.field:first-child{margin-top:8px}
 .sheet-err{color:var(--danger);font-size:14px;padding:0 20px}
@@ -270,20 +287,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .copybox{font-size:16px;min-height:240px}  /* 16px未満だと、タップしたときにiPhoneが画面を拡大する */
 
 /* 下のタブ */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--hair);padding-bottom:env(safe-area-inset-bottom)}
-@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  .tabbar{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}
-}
+/* 下のタブも案内表示の濃紺。選んでいる画面は黄色 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sign);box-shadow:0 -1px 0 rgba(0,0,0,.2);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar-in{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:0 auto}
-.tabbar button{border:0;background:none;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink-3)}
-.tabbar button[aria-current=page]{color:var(--primary)}
+.tabbar button{position:relative;border:0;background:none;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:rgba(255,255,255,.55)}
+.tabbar button[aria-current=page]{color:var(--edge)}
+.tabbar button[aria-current=page]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--edge)}
 .tabbar svg{width:25px;height:25px}
 
 /* トースト */
 .toast{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--toast);color:#fff;border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);z-index:70;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
 .toast.show{opacity:1;transform:none;pointer-events:auto}
 .toast span{flex:1;font-size:15px;line-height:1.4;padding:6px 0}
-.toast button{border:0;background:none;color:#8cc0ff;font-weight:700;min-height:44px;padding:0 14px;font-size:15px}
+.toast button{border:0;background:none;color:var(--edge);font-weight:800;min-height:44px;padding:0 14px;font-size:15px}
 .placeholder p{margin:0 0 10px;line-height:1.7}
 .foot{font-size:12px;color:var(--ink-3);text-align:center;margin:20px 8px;line-height:1.7}
 .file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -326,7 +342,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .page-lead{margin:0 4px 4px;font-size:13px;color:var(--ink-2);line-height:1.6}
 .step-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .step-head h2{margin:0}
-.step-no{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.step-no{width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:15px;font-weight:900;flex:none}
 .step-no.done{background:var(--good);color:#fff}
 .step-no svg{width:16px;height:16px;stroke-width:2.6}
 .trows{margin-top:6px}
@@ -373,7 +389,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .tiles.t3{grid-template-columns:repeat(3,1fr)}
 .tiles.t4{grid-template-columns:repeat(4,1fr)}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;min-height:70px;padding:8px 10px;border:0;border-radius:12px;background:var(--surface-2);text-align:left}
-.tile.on{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)}
+.tile.on{background:var(--surface);box-shadow:inset 0 0 0 2px var(--primary)}
 .tile-label{display:flex;align-items:center;gap:5px;max-width:100%;font-size:12px;font-weight:600;color:var(--ink-2)}
 .tile-label i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
 .tile-label span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -402,9 +418,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 </head>
 <body>
 <header class="appbar">
-  <div class="wordmark">MIND THE GAP</div>
-  <div class="edge-line"></div>
+  <div class="appbar-in">
+    <div class="wordmark">MIND THE GAP</div>
+    <div class="appbar-sub">EIKEN CSE COACH</div>
+  </div>
 </header>
+<div class="platform" aria-hidden="true"></div>
 
 <main id="view"></main>
 
@@ -969,7 +988,7 @@ function gapCard() {
     else gapTxt = `<span class="ok">${ICON.check}達成</span>`;
     const older = r.older ? `<span class="older">${fmtYMD(r.from.date)}の値</span>` : '';
     return `<div class="skrow">
-      <div class="skrow-name"><i class="dot" style="--c:var(--sk-${r.k})"></i><b>${r.k}</b><span>${SKILLS[r.k]}</span>${older}</div>
+      <div class="skrow-name"><i class="lb" style="--c:var(--sk-${r.k})">${r.k}</i><span>${SKILLS[r.k]}</span>${older}</div>
       <div class="skrow-nums">${fmtN(r.cur)}<span> / ${fmtN(r.target)}</span></div>
       <div class="skrow-gap">${gapTxt}</div>
       <div class="meter" style="--fill:var(--sk-${r.k})"><b style="width:${pct}%"></b></div>
@@ -1013,7 +1032,7 @@ function planCard(date, isToday) {
 
   if (!plan) {
     return `<section class="card">
-      <div class="card-head"><h2>${title}</h2></div>
+      <div class="card-head"><h2 data-en="PLAN">${title}</h2></div>
       <div class="empty-plan"><p>${testDay ? `${isToday ? '今日' : 'この日'}は小テストの日です。<br>` : ''}今週の計画はまだありません。<br>面談で計画を作りましょう。</p>
         <button class="btn small" data-act="tab" data-tab="coach">面談へ</button></div>
       ${meters}
@@ -1025,7 +1044,7 @@ function planCard(date, isToday) {
   const withTest = testDay && date >= first;
   if (!day && !withTest) {
     return `<section class="card">
-      <div class="card-head"><h2>${title}</h2></div>
+      <div class="card-head"><h2 data-en="PLAN">${title}</h2></div>
       <p class="empty-s">${date < first ? `この週の計画は ${fmtMD(first)} からです。` : 'この日の計画はありません。'}</p>
       ${meters}
     </section>`;
@@ -1062,7 +1081,7 @@ function planCard(date, isToday) {
   }).join('');
 
   return `<section class="card">
-    <div class="card-head"><h2>${title}</h2></div>
+    <div class="card-head"><h2 data-en="PLAN">${title}</h2></div>
     <p class="note top">タップすると、計画どおりの時間で記録されます。チェックの付いた項目をタップすると直せます。</p>
     ${blocks}
   </section>`;
@@ -1076,13 +1095,13 @@ function recordCard(date, isToday) {
     ? '計画にない学習をしたときに。タップすると「いつもの時間」で記録されます。'
     : 'タップすると「いつもの時間」で記録されます。違うときは、下の記録をタップして直せます。';
   const body = ms.length
-    ? `<div class="menu-grid">${ms.map(m => `<button class="menu-btn" data-act="rec" data-id="${esc(m.id)}">
+    ? `<div class="menu-grid">${ms.map(m => `<button class="menu-btn"${m.skills.length ? ` style="--c:var(--sk-${m.skills[0]})"` : ''} data-act="rec" data-id="${esc(m.id)}">
         <span class="mb-name">${esc(m.name)}</span>
         <span class="mb-meta">${skillTags(m.skills)}<span>${m.usual_min}分</span>${m.nagara ? '<span class="tag-n">ながら</span>' : ''}</span>
       </button>`).join('')}</div>`
     : '<p class="empty-s">学習メニューがありません。</p><button class="btn" data-act="tab" data-tab="settings">設定でメニューを追加</button>';
   return `<section class="card">
-    <div class="card-head"><h2>${title}</h2></div>
+    <div class="card-head"><h2 data-en="QUICK LOG">${title}</h2></div>
     <p class="note top">${lead}</p>
     ${body}
   </section>`;
@@ -1104,7 +1123,7 @@ function logsCard(date, isToday) {
       }).join('')}</ul>`
     : '<p class="empty-s">まだ記録がありません。</p>';
   return `<section class="card">
-    <div class="card-head"><h2>${title}</h2>${logs.length ? `<span class="head-num">合計<b>${sumMin(logs)}</b>分</span>` : ''}</div>
+    <div class="card-head"><h2 data-en="LOG">${title}</h2>${logs.length ? `<span class="head-num">合計<b>${sumMin(logs)}</b>分</span>` : ''}</div>
     ${list}
   </section>`;
 }
@@ -1145,7 +1164,7 @@ function weekCard(date) {
     : '<p class="note">計画がまだないので、設定した「使える時間」に対する割合を出しています。面談で計画を作ると、計画に対する達成率と、AIコーチの方針・アドバイスがここに出ます。</p>';
 
   return `<section class="card">
-    <div class="card-head"><h2>${ws === weekStart(today) ? '今週の様子' : 'この週の様子'}</h2><span class="head-num">${fmtMD(ws)}〜${fmtMD(addDays(ws, 6))}</span></div>
+    <div class="card-head"><h2 data-en="WEEK">${ws === weekStart(today) ? '今週の様子' : 'この週の様子'}</h2><span class="head-num">${fmtMD(ws)}〜${fmtMD(addDays(ws, 6))}</span></div>
     ${head}
     <div class="wbars">${bars}</div>
     <div class="legend"><span><i style="--c:var(--slot-n)"></i>ながら枠</span><span><i style="--c:var(--slot-f)"></i>集中枠</span><span><i style="--c:var(--ghost)"></i>${ghostLabel}</span></div>
@@ -1422,8 +1441,9 @@ const tableView = (head, rows, note = '') => `<details class="tbl"><summary>表�
       <thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr>${r.map((v, i) => (i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody>
     </table></div>${note ? `<p class="note">${note}</p>` : ''}</details>`;
+const TREND_EN = { 'tr-cse': 'EIKEN CSE', 'tr-test': 'WEEKLY TEST', 'tr-study': 'STUDY TIME' };
 const emptyCard = (id, title, msg, tab, btn) => `<section class="card" id="${id}">
-    <div class="card-head"><h2>${title}</h2></div>
+    <div class="card-head"><h2 data-en="${TREND_EN[id]}">${title}</h2></div>
     <div class="empty-plan"><p>${msg}</p><button class="btn small" data-act="tab" data-tab="${tab}">${btn}</button></div>
   </section>`;
 function tileHtml(act, key, on, color, label, val, sub, subCls = '') {
@@ -1478,7 +1498,7 @@ function trendCseCard() {
     esc(e.result || '—'),
   ]);
   return `<section class="card" id="tr-cse">
-    <div class="card-head"><h2>英検CSEスコア</h2><span class="head-num">受験した${hist.length}回</span></div>
+    <div class="card-head"><h2 data-en="EIKEN CSE">英検CSEスコア</h2><span class="head-num">受験した${hist.length}回</span></div>
     <div class="tiles t4" role="group" aria-label="グラフに出す技能">${tiles}</div>
     <div class="chart-head"><b>${SKILLS[k]}（${k}）</b><span>${row.target != null ? `点線は目標 ${fmtN(row.target)}` : '目標のCSEスコアは設定で入れられます'}</span></div>
     ${hist.some(e => e.cse[k] != null) ? chartBox('cv-cse', `${SKILLS[k]}のCSEスコアの推移`) : '<p class="empty-s">この技能の成績はまだありません。</p>'}
@@ -1552,7 +1572,7 @@ function trendTestCard(weeks) {
   const rows = inRange.slice().reverse().map(t => [fmtYMD(t.date), ...items.map(x => (t[x.k] == null ? '—' : x.max ? `${fmtN(t[x.k])}/${fmtN(t[x.max] ?? x.full)}` : fmtN(t[x.k])))]);
   const head = ['日付', 'リスニング<br>%', 'リーディング<br>wpm', 'ライティング<br>点', 'スピーキング<br>点', `${esc(items[4].name)}<br>${esc(items[4].unit)}`];
   return `<section class="card" id="tr-test">
-    <div class="card-head"><h2>小テスト</h2><span class="head-num">${fmtYMD(from)}〜</span></div>
+    <div class="card-head"><h2 data-en="WEEKLY TEST">小テスト</h2><span class="head-num">${fmtYMD(from)}〜</span></div>
     <div class="tiles t3" role="group" aria-label="グラフに出す項目">${tiles}</div>
     <div class="chart-head"><b>${esc(it.name)}</b><span>${esc(it.desc)}${it.target != null ? `・点線は目標 ${fmtN(it.target)}${esc(it.unit)}` : ''}</span></div>
     ${inRange.some(t => t[it.k] != null) ? chartBox('cv-test', `${it.name}の推移`) : '<p class="empty-s">この期間に記録がありません。</p>'}
@@ -1622,7 +1642,7 @@ function trendStudyCard(weeks) {
   }).reverse();
   const head = ['週', ...keys.map(k => (k === 'other' ? 'その他' : SKILL_SHORT[k])), 'ながら', '集中', '合計', '計画', '達成率'];
   return `<section class="card" id="tr-study">
-    <div class="card-head"><h2>週ごとの学習時間</h2><span class="head-num">${fmtYMD(weeks[0])}〜</span></div>
+    <div class="card-head"><h2 data-en="STUDY TIME">週ごとの学習時間</h2><span class="head-num">${fmtYMD(weeks[0])}〜</span></div>
     <div class="week-sum"><div><span class="big">${fmtN(aN + aF)}</span>分</div>
       <div class="week-rate">${full.length ? `1週あたりの平均（今週を除く${full.length}週）` : '今週の合計'}<br>ながら ${fmtN(aN)}分・集中 ${fmtN(aF)}分</div></div>
     <div class="legend trend-legend">${keys.map(k => `<span><i style="--c:var(${skillColorVar(k)})"></i>${skillLabel(k)}</span>`).join('')}</div>
@@ -1676,7 +1696,7 @@ function renderTrend() {
   destroyCharts();
   const weeks = trendWeeks();
   const hasData = D.logs.length > 0 || D.tests.some(hasTestValue);
-  view.innerHTML = `<h1 class="page-title">推移</h1>
+  view.innerHTML = `<h1 class="page-title" data-en="PROGRESS">推移</h1>
     ${trendCseCard()}
     ${hasData ? `<div class="range-row"><span class="label">期間（小テスト・学習時間）</span>
       <div class="seg">${Object.entries(RANGES).map(([k, r]) => `<button type="button" data-act="trend-range" data-v="${k}" class="${ui.trendRange === k ? 'on' : ''}">${r.label}</button>`).join('')}</div></div>` : ''}
@@ -1747,11 +1767,11 @@ function renderCoach() {
   if (!G.hasTarget || !G.latest) warns.push('目標のCSEスコアか英検の成績が、まだ設定に入っていません。');
   if (ui.planWeek === 'next' && !testThisWeek) warns.push('今週の小テストがまだ記録されていません（なくても報告文は作れます）。');
 
-  view.innerHTML = `<h1 class="page-title">面談</h1>
+  view.innerHTML = `<h1 class="page-title" data-en="COACHING">面談</h1>
   <p class="page-lead">毎週${esc(s.test_day)}曜に、上から順に進めます。ほかの曜日でも、初回の計画づくりや計画の作り直しに使えます。</p>
 
   <section class="card">
-    <div class="step-head">${num(1, 'id="step1-no"')}<h2>小テストを記録</h2></div>
+    <div class="step-head">${num(1, 'id="step1-no"')}<h2 data-en="WEEKLY TEST">小テストを記録</h2></div>
     <div class="field"><label for="t-date">小テストの日付</label><input type="date" id="t-date" data-coach="date" value="${td}" max="${today}"></div>
     <div class="trows">
       ${numRow('dictation_pct', 'リスニング', '1分間のディクテーションの正答率', '%')}
@@ -1772,7 +1792,7 @@ function renderCoach() {
   </section>
 
   <section class="card">
-    <div class="step-head">${num(2)}<h2>報告文をコピー</h2></div>
+    <div class="step-head">${num(2)}<h2 data-en="REPORT">報告文をコピー</h2></div>
     <div class="field"><span class="label">計画する週</span>
       <div class="seg tall">${['this', 'next'].map(k => `<button type="button" data-act="plan-week" data-v="${k}" class="${ui.planWeek === k ? 'on' : ''}">${opts[k].label}<small>${fmtMD(opts[k].from)}〜${fmtMD(addDays(opts[k].ws, 6))}</small></button>`).join('')}</div></div>
     <p class="note">報告文に入るデータ：英検の成績 ${D.eiken_history.length}回分・小テスト ${Math.min(8, D.tests.length)}回分・直近14日の記録 ${nLogs}件・先週の実績</p>
@@ -1784,14 +1804,14 @@ function renderCoach() {
   </section>
 
   <section class="card">
-    <div class="step-head">${num(3)}<h2>AIの返答を貼る</h2></div>
+    <div class="step-head">${num(3)}<h2 data-en="AI REPLY">AIの返答を貼る</h2></div>
     <p class="note top">AIが返した計画を貼ると、中身を確かめてから確定できます。確定した計画は、今日の画面に出ます。</p>
     ${plan ? `<div class="plan-status">${ICON.check}${fmtMD(plan.days[0].date)}〜${fmtMD(addDays(o.ws, 6))} の計画は確定済み${plan.confirmed_at ? `（${fmtYMD(plan.confirmed_at.slice(0, 10))}）` : ''}</div>` : ''}
     <button class="btn primary block" data-act="paste-open">AIの返答を貼る</button>
   </section>
 
   <section class="card">
-    <div class="step-head">${num(4)}<h2>バックアップ</h2></div>
+    <div class="step-head">${num(4)}<h2 data-en="BACKUP">バックアップ</h2></div>
     <p class="note top">${D.last_backup ? `最後の書き出し：${fmtYMD(D.last_backup.slice(0, 10))} ${esc(D.last_backup.slice(11, 16))}` : 'まだ書き出していません。'}</p>
     <button class="btn primary block" data-act="backup-export">全データを書き出す</button>
     <p class="note">共有シートの「"ファイル"に保存」で、iCloud Driveなどに保存しておきましょう。</p>
@@ -1973,10 +1993,10 @@ function renderSettings() {
   const numIn = (path, val, type, extra = '') =>
     `<input type="number" inputmode="numeric" data-path="${path}" data-type="${type}" value="${val ?? ''}" ${extra}>`;
 
-  view.innerHTML = `<h1 class="page-title">設定</h1>
+  view.innerHTML = `<h1 class="page-title" data-en="SETTINGS">設定</h1>
 
   <section class="card">
-    <h2>目標</h2>
+    <h2 data-en="GOAL">目標</h2>
     <div class="field"><label for="f-grade">級</label>
       <select id="f-grade" data-path="settings.goal.grade">${grades.map(o => `<option ${o === g.grade ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
     <div class="field"><span class="label">目標のCSEスコア</span>
@@ -1987,7 +2007,7 @@ function renderSettings() {
   </section>
 
   <section class="card">
-    <h2>サブの目標</h2>
+    <h2 data-en="SUB GOAL">サブの目標</h2>
     <p class="note top">英検スコア以外の、自分用の指標です。</p>
     <div class="field"><label for="f-sgname">名前</label>
       <input type="text" id="f-sgname" data-path="settings.sub_goal.name" value="${esc(sg.name)}" placeholder="例：洋画を字幕なしで理解"></div>
@@ -2000,7 +2020,7 @@ function renderSettings() {
   </section>
 
   <section class="card">
-    <h2>英検の成績</h2>
+    <h2 data-en="EIKEN RESULTS">英検の成績</h2>
     <div id="eiken-list">${eikenListHTML()}</div>
     <button class="btn block" data-act="eiken-add">＋ 手入力で追加</button>
     <div class="btn-row">
@@ -2011,7 +2031,7 @@ function renderSettings() {
   </section>
 
   <section class="card">
-    <h2>1日に使える時間</h2>
+    <h2 data-en="DAILY TIME">1日に使える時間</h2>
     <div class="field"><label for="f-nagara">ながら枠（毎日）</label>
       <div class="input-unit">${numIn('settings.time.nagara_min_per_day', tm.nagara_min_per_day, 'min', 'id="f-nagara"')}<span>分</span></div>
       <p class="note">ランニングや家事をしながらの聞き流し。「ながら可」のメニューだけが入ります。</p></div>
@@ -2023,14 +2043,14 @@ function renderSettings() {
   </section>
 
   <section class="card">
-    <h2>学習メニュー</h2>
+    <h2 data-en="MENU">学習メニュー</h2>
     <p class="note top">「いつもの時間」は、今日の画面でタップしたときに入る時間です。↑↓で並べ替えできます。</p>
     <ul class="mlist" id="menu-list">${menuListHTML()}</ul>
     <button class="btn block" data-act="menu-add">＋ メニューを追加</button>
   </section>
 
   <section class="card">
-    <h2>バックアップ</h2>
+    <h2 data-en="BACKUP">バックアップ</h2>
     <p class="note top">${D.last_backup ? `最後の書き出し：${fmtYMD(D.last_backup.slice(0, 10))} ${esc(D.last_backup.slice(11, 16))}` : 'まだ書き出していません。'}</p>
     <button class="btn primary block" data-act="backup-export">全データを書き出す</button>
     <div style="height:8px"></div>
